@@ -2,7 +2,6 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -11,75 +10,73 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-
-body{
-padding:10px;
-background:#f5f5f5;
-box-sizing:border-box;
+body {
+    padding: 10px;
+    background: #f5f5f5;
+    box-sizing: border-box;
 }
 
-.container{
-width:100%;
-max-width:500px;
-margin:auto;
+.container {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
 }
 
-.card{
-background:white;
-padding:20px;
-border-radius:12px;
-box-shadow:0 2px 8px rgba(0,0,0,0.1);
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-button{
-width:100%;
-margin-top:15px;
-padding:14px;
-font-size:16px;
-border:none;
-border-radius:10px;
-color:white;
-cursor:pointer;
+button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
 }
 
-button:active{
-transform:scale(0.98);
+button:active {
+    transform: scale(0.98);
 }
 
-.title{
-text-align:center;
-margin-bottom:20px;
+.title {
+    text-align: center;
+    margin-bottom: 20px;
 }
 
-.sub{
-margin-top:10px;
-text-align:center;
-color:#666;
-font-size:14px;
+.sub {
+    margin-top: 10px;
+    text-align: center;
+    color: #666;
+    font-size: 14px;
 }
 
-.subjectBox{
-margin-top:25px;
-padding:15px;
-border-radius:12px;
-background:#f9f9f9;
+.subjectBox {
+    margin-top: 25px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #f9f9f9;
 }
 
-.subjectTitle{
-font-size:20px;
-font-weight:bold;
-margin-bottom:10px;
-text-align:center;
+.subjectTitle {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
 }
 
-.publicBtn{
-background:#2196f3;
+.publicBtn {
+    background: #2196f3;
 }
 
-.homeBtn{
-background:#777;
+.homeBtn {
+    background: #777;
 }
-
 </style>
 
 </head>
@@ -88,64 +85,46 @@ background:#777;
 
 <div class="container">
 
-<div class="card">
+    <div class="card">
 
-<h1 class="title">
+        <h1 class="title">
+            📚 クイズ
+        </h1>
 
-📚 クイズ
+        <p class="sub">
+            学習する科目を選択してください
+        </p>
 
-</h1>
+        <div class="subjectBox">
 
-<p class="sub">
+            <div class="subjectTitle">
+                🏥 公衆衛生
+            </div>
 
-学習する科目を選択してください
+            <button
+                class="publicBtn"
+                onclick="startQuiz()">
+                公衆衛生クイズを始める
+            </button>
 
-</p>
+        </div>
 
-<div class="subjectBox">
+        <button
+            class="homeBtn"
+            onclick="location.href='home.html'">
+            ホームへ戻る
+        </button>
 
-<div class="subjectTitle">
-
-🏥 公衆衛生
-
-</div>
-
-<button
-class="publicBtn"
-onclick="startQuiz('public')"
->
-
-公衆衛生クイズを始める
-
-</button>
-
-</div>
-
-<button
-class="homeBtn"
-onclick="location.href='home.html'"
->
-
-ホームへ戻る
-
-</button>
-
-</div>
+    </div>
 
 </div>
 
 <script>
 
-function startQuiz(type){
-
-localStorage.setItem(
-"quizType",
-type
-);
-
-location.href =
-"quiz.html";
-
+// クイズ開始
+// まず章選択画面へ移動する
+function startQuiz() {
+    location.href = "chapterMenu.html";
 }
 
 </script>
