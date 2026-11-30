@@ -4,9 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>クイズメニュー</title>
-
+<title>鍼灸Study - クイズ科目選択</title>
 <link rel="stylesheet" href="style.css">
 
 <style>
@@ -29,101 +27,114 @@ body {
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-button {
+.title {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.sub {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.subjectBtn {
     width: 100%;
-    margin-top: 15px;
+    margin-top: 12px;
+    padding: 15px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #2196f3;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.subjectBtn:active {
+    transform: scale(0.98);
+}
+
+.homeBtn {
+    width: 100%;
+    margin-top: 20px;
     padding: 14px;
     font-size: 16px;
     border: none;
     border-radius: 10px;
+    background: #777;
     color: white;
     cursor: pointer;
 }
-
-button:active {
-    transform: scale(0.98);
-}
-
-.title {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.sub {
-    margin-top: 10px;
-    text-align: center;
-    color: #666;
-    font-size: 14px;
-}
-
-.subjectBox {
-    margin-top: 25px;
-    padding: 15px;
-    border-radius: 12px;
-    background: #f9f9f9;
-}
-
-.subjectTitle {
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.publicBtn {
-    background: #2196f3;
-}
-
-.homeBtn {
-    background: #777;
-}
 </style>
-
 </head>
 
 <body>
 
 <div class="container">
-
     <div class="card">
 
-        <h1 class="title">
-            📚 クイズ
-        </h1>
+        <h1 class="title">📚 クイズ</h1>
 
         <p class="sub">
             学習する科目を選択してください
         </p>
 
-        <div class="subjectBox">
+        <div id="subjectList"></div>
 
-            <div class="subjectTitle">
-                🏥 公衆衛生
-            </div>
-
-            <button
-                class="publicBtn"
-                onclick="startQuiz()">
-                公衆衛生クイズを始める
-            </button>
-
-        </div>
-
-        <button
-            class="homeBtn"
+        <button class="homeBtn"
             onclick="location.href='home.html'">
             ホームへ戻る
         </button>
 
     </div>
-
 </div>
 
 <script>
 
-// クイズ開始
-// まず章選択画面へ移動する
-function startQuiz() {
+// 科目一覧
+const subjects = [
+    "医療概論",
+    "衛生学・公衆衛生学",
+    "関係法規",
+    "解剖学",
+    "生理学",
+    "病理学概論",
+    "臨床医学総論",
+    "臨床医学各論",
+    "リハビリテーション医学",
+    "東洋医学概論",
+    "経絡経穴概論",
+    "東洋医学臨床論"
+];
+
+// 科目ボタンを表示
+const subjectList = document.getElementById("subjectList");
+
+subjects.forEach(subject => {
+
+    const button = document.createElement("button");
+
+    button.className = "subjectBtn";
+    button.textContent = "📖 " + subject;
+
+    button.addEventListener("click", () => {
+        selectSubject(subject);
+    });
+
+    subjectList.appendChild(button);
+
+});
+
+// 科目を選択
+function selectSubject(subject) {
+
+    localStorage.setItem("selectedSubject", subject);
+
+    // 以前選択した章をいったん消す
+    localStorage.removeItem("selectedChapter");
+
     location.href = "chapterMenu.html";
 }
 
