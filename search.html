@@ -13,7 +13,7 @@ body {
 }
 
 .search-card {
-    max-width: 760px;
+    max-width: 820px;
     margin: 24px auto;
     padding: 22px;
 }
@@ -83,7 +83,8 @@ button {
     line-height: 1.95;
 }
 
-.ai-label {
+.ai-label,
+.local-label {
     color: #087f8c;
     font-size: 13px;
     font-weight: bold;
@@ -92,8 +93,6 @@ button {
 
 .local-label {
     color: #64748b;
-    font-size: 13px;
-    font-weight: bold;
 }
 
 .error-message {
@@ -106,7 +105,7 @@ button {
 }
 
 .local-item {
-    padding: 12px 0;
+    padding: 13px 0;
     border-top: 1px solid #e2e8f0;
 }
 
@@ -122,6 +121,16 @@ button {
     margin: 6px 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.match-reason {
+    display: inline-block;
+    margin: 2px 5px 5px 0;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #ecfeff;
+    color: #155e75;
+    font-size: 12px;
 }
 
 .secondary-button {
@@ -147,36 +156,50 @@ button {
 </head>
 
 <body>
+
 <div class="container">
     <div class="card search-card">
+
         <h1>🔍 鍼灸Study AI検索</h1>
 
         <p class="search-description">
-            鍼灸・医学・国家試験の用語を検索できます。<br>
-            辞書に登録されていない言葉もAIに質問できます。
+            鍼灸・医学・国家試験の用語を検索できます。
+            言い換えや関連語からも辞書を検索し、
+            見つかった資料をもとにAIが解説します。
         </p>
 
         <form id="searchForm" class="search-form">
+
             <input
                 id="searchInput"
                 type="text"
                 maxlength="500"
-                placeholder="例：プライマリ・ヘルス・ケア"
+                placeholder="例：医療保険の現物給付、レセプト、脳死"
                 autocomplete="off"
                 required
             >
-            <button id="searchButton" class="search-button" type="submit">
+
+            <button
+                id="searchButton"
+                class="search-button"
+                type="submit"
+            >
                 AI検索
             </button>
+
         </form>
 
         <p class="search-description">
-            例：ブラウン・セカール症候群、肝兪の取穴、交感神経、
-            アルマ・アタ宣言
+            検索例：
+            プライマリケア、医療費の公的負担、
+            国保と被用者保険の違い、
+            患者の自己決定、医療過誤、脳死と臓器移植
         </p>
 
         <div id="status" class="status" aria-live="polite"></div>
+
         <div id="aiResult"></div>
+
         <div id="localResult"></div>
 
         <button
@@ -186,29 +209,59 @@ button {
         >
             ホームへ戻る
         </button>
+
     </div>
 </div>
 
-<!-- 既存の辞書データ。ファイルがなくてもAI検索は利用可能 -->
+<!-- 辞書データ -->
 <script src="searchData.js"></script>
 
 <script>
+
+// ========================================
+// HTML要素
+// ========================================
+
 const form = document.getElementById("searchForm");
 const input = document.getElementById("searchInput");
 const searchButton = document.getElementById("searchButton");
+
 const statusBox = document.getElementById("status");
 const aiResult = document.getElementById("aiResult");
 const localResult = document.getElementById("localResult");
 
+
+// ========================================
+// 検索文字の正規化
+// ========================================
+
 function normalizeText(value) {
+
     return String(value ?? "")
         .normalize("NFKC")
         .toLowerCase()
-        .replace(/[\s　・･\-‐‑‒–—―_.,，。:：;；/／\\()（）［］\[\]「」『』【】]/g, "");
+
+        .replace(
+            /[・･\s　\-‐‑‒–—―_.,，。:：;；/／\\()（）［］\[\]「」『』【】]/g,
+            ""
+        )
+
+        .replace(/[ぁ-ん]/g, function(char) {
+            return String.fromCharCode(
+                char.charCodeAt(0) + 0x60
+            );
+        });
 }
 
+
+// ========================================
+// 辞書データ取得
+// ========================================
+
 function getDictionary() {
+
     try {
+
         if (
             typeof dictionary !== "undefined" &&
             dictionary &&
@@ -216,127 +269,482 @@ function getDictionary() {
         ) {
             return dictionary;
         }
+
     } catch (error) {
-        console.warn("辞書の読み込みを確認してください。", error);
+
+        console.warn("辞書の読み込みに失敗しました。", error);
+
     }
 
     return {};
 }
 
-function getLocalMatches(query) {
-    const data = getDictionary();
-    const normalizedQuery = normalizeText(query);
 
-    if (!normalizedQuery) return [];
+// ========================================
+// 辞書の内容を検索用文字列に変換
+// ========================================
+
+function toSearchText(value) {
+
+    if (value == null) {
+        return "";
+    }
+
+    if (Array.isArray(value)) {
+
+        return value
+            .map(toSearchText)
+            .join(" ");
+
+    }
+
+    if (typeof value === "object") {
+
+        return Object.values(value)
+            .map(toSearchText)
+            .join(" ");
+
+    }
+
+    return String(value);
+}
+
+
+// ========================================
+// 検索の一致度を判定
+// ========================================
+
+function scoreEntry(query, key, value) {
+
+    const q = normalizeText(query);
+    const keyText = normalizeText(key);
+
+    const fields =
+        value && typeof value === "object"
+            ? value
+            : { meaning: String(value ?? "") };
+
+    const synonyms = Array.isArray(fields.synonyms)
+        ? fields.synonyms
+        : [];
+
+    const keywords = Array.isArray(fields.keywords)
+        ? fields.keywords
+        : [];
+
+    const related = Array.isArray(fields.related)
+        ? fields.related
+        : String(fields.related ?? "")
+            .split(/[,、，]/)
+            .map(item => item.trim())
+            .filter(Boolean);
+
+    let score = 0;
+    const reasons = [];
+
+
+    // 用語そのもの
+
+    if (keyText === q) {
+
+        score += 150;
+        reasons.push("用語が完全一致");
+
+    } else if (keyText.includes(q)) {
+
+        score += 110;
+        reasons.push("用語に一致");
+
+    } else if (
+        q.includes(keyText) &&
+        keyText.length >= 2
+    ) {
+
+        score += 85;
+        reasons.push("検索語に用語を含む");
+
+    }
+
+
+    // 同義語・別名
+
+    for (const synonym of synonyms) {
+
+        const normalized = normalizeText(synonym);
+
+        if (normalized === q) {
+
+            score += 125;
+            reasons.push("別名・同義語が一致");
+
+        } else if (
+            normalized.includes(q) ||
+            q.includes(normalized)
+        ) {
+
+            score += 65;
+            reasons.push("別名・同義語に一致");
+
+        }
+
+    }
+
+
+    // 重要キーワード
+
+    for (const keyword of keywords) {
+
+        const normalized = normalizeText(keyword);
+
+        if (normalized === q) {
+
+            score += 95;
+            reasons.push("重要キーワードが一致");
+
+        } else if (
+            normalized.includes(q) ||
+            q.includes(normalized)
+        ) {
+
+            score += 45;
+            reasons.push("重要キーワードに一致");
+
+        }
+
+    }
+
+
+    // 関連語
+
+    for (const word of related) {
+
+        const normalized = normalizeText(word);
+
+        if (normalized === q) {
+
+            score += 65;
+            reasons.push("関連語が一致");
+
+        } else if (
+            normalized.includes(q) ||
+            q.includes(normalized)
+        ) {
+
+            score += 25;
+            reasons.push("関連語に一致");
+
+        }
+
+    }
+
+
+    // 解説文全体
+
+    const searchable = normalizeText(
+        toSearchText(fields)
+    );
+
+    if (searchable.includes(q)) {
+
+        score += 20;
+        reasons.push("解説文に一致");
+
+    }
+
+
+    // 複数のキーワードが入力された場合
+
+    const terms = String(query)
+        .normalize("NFKC")
+        .split(/[\s　、,・/]+/)
+        .map(normalizeText)
+        .filter(term => term.length >= 2);
+
+    if (terms.length > 1) {
+
+        let hits = 0;
+
+        for (const term of terms) {
+
+            if (searchable.includes(term)) {
+                hits++;
+            }
+
+        }
+
+        score += hits * 12;
+
+        if (hits > 0) {
+            reasons.push("複数キーワードに一致");
+        }
+
+    }
+
+    return {
+        score,
+        reasons: [...new Set(reasons)]
+    };
+
+}
+
+
+// ========================================
+// 辞書検索
+// ========================================
+
+function getLocalMatches(query) {
+
+    const data = getDictionary();
 
     const matches = [];
 
-    for (const [key, value] of Object.entries(data)) {
-        let searchableText = "";
-
-        try {
-            searchableText = normalizeText(
-                key + " " + JSON.stringify(value)
-            );
-        } catch (error) {
-            searchableText = normalizeText(key);
-        }
-
-        if (
-            searchableText.includes(normalizedQuery) ||
-            normalizedQuery.includes(normalizeText(key))
-        ) {
-            matches.push({ key, value });
-        }
+    if (!normalizeText(query)) {
+        return [];
     }
 
-    return matches.slice(0, 5);
+    for (const [key, value] of Object.entries(data)) {
+
+        const result = scoreEntry(
+            query,
+            key,
+            value
+        );
+
+        if (result.score > 0) {
+
+            matches.push({
+
+                key,
+                value,
+
+                score: result.score,
+
+                reasons: result.reasons
+
+            });
+
+        }
+
+    }
+
+    // 関連度の高い順に並べる
+
+    matches.sort(function(a, b) {
+
+        return (
+            b.score - a.score ||
+            a.key.localeCompare(b.key, "ja")
+        );
+
+    });
+
+    // 最大10件
+
+    return matches.slice(0, 10);
+
 }
+
+
+// ========================================
+// HTML表示用関数
+// ========================================
 
 function addText(parent, tag, text, className) {
+
     const element = document.createElement(tag);
+
     element.textContent = text ?? "";
 
-    if (className) element.className = className;
+    if (className) {
+        element.className = className;
+    }
 
     parent.appendChild(element);
+
     return element;
+
 }
 
+
+// ========================================
+// 辞書の値を表示用に変換
+// ========================================
+
+function displayValue(value) {
+
+    if (Array.isArray(value)) {
+        return value.join("、");
+    }
+
+    if (typeof value === "object") {
+        return JSON.stringify(value);
+    }
+
+    return String(value ?? "");
+
+}
+
+
+// ========================================
+// 辞書検索結果の表示
+// ========================================
+
 function showLocalMatches(matches) {
+
     localResult.replaceChildren();
 
-    if (matches.length === 0) return;
+    if (matches.length === 0) {
+        return;
+    }
 
     const card = document.createElement("section");
+
     card.className = "local-card";
 
-    addText(card, "h3", "📚 登録済み辞書の一致");
+    addText(
+        card,
+        "h3",
+        "📚 登録済み辞書の検索結果"
+    );
+
     addText(
         card,
         "p",
-        matches.length + "件の辞書項目が見つかりました。",
+        matches.length + "件を関連度順に表示しています。",
         "local-label"
     );
 
+
     for (const item of matches) {
+
         const section = document.createElement("div");
+
         section.className = "local-item";
 
-        addText(section, "h4", item.key);
+        addText(
+            section,
+            "h4",
+            item.key
+        );
 
-        if (typeof item.value === "string") {
-            addText(section, "p", item.value);
+
+        // 一致した理由
+
+        item.reasons.forEach(function(reason) {
+
+            addText(
+                section,
+                "span",
+                reason,
+                "match-reason"
+            );
+
+        });
+
+
+        const value = item.value;
+
+
+        if (typeof value === "string") {
+
+            addText(
+                section,
+                "p",
+                value
+            );
+
         } else if (
-            item.value &&
-            typeof item.value === "object"
+            value &&
+            typeof value === "object"
         ) {
+
             const fields = [
+
                 ["meaning", "意味"],
+
+                ["background", "背景・目的"],
+
+                ["details", "詳しい仕組み"],
+
+                ["important", "重要事項"],
+
                 ["point", "国家試験ポイント"],
+
+                ["exam", "試験での注意"],
+
+                ["comparison", "比較"],
+
                 ["memory", "覚え方"],
-                ["related", "関連キーワード"],
-                ["chapter", "関連章"]
+
+                ["related", "関連用語"],
+
+                ["chapter", "資料の範囲"]
+
             ];
 
-            let displayed = false;
 
             for (const [field, label] of fields) {
-                if (item.value[field]) {
+
+                if (value[field]) {
+
                     addText(
                         section,
                         "p",
-                        label + "：" + item.value[field]
+                        label + "：" + displayValue(value[field])
                     );
-                    displayed = true;
+
                 }
+
             }
 
-            if (!displayed) {
+
+            if (value.sourceNote) {
+
                 addText(
                     section,
                     "p",
-                    JSON.stringify(item.value, null, 2)
+                    "資料上の注意：" + value.sourceNote
                 );
+
             }
+
         }
 
         card.appendChild(section);
+
     }
 
     localResult.appendChild(card);
+
 }
 
+
+// ========================================
+// AI回答表示
+// ========================================
+
 function showAIAnswer(answer) {
+
     aiResult.replaceChildren();
 
     const card = document.createElement("section");
+
     card.className = "answer-card";
 
-    addText(card, "div", "AIによる解説", "ai-label");
-    addText(card, "h2", "検索結果");
+    addText(
+        card,
+        "div",
+        "AIによる解説",
+        "ai-label"
+    );
 
-    const answerText = addText(
+    addText(
+        card,
+        "h2",
+        "検索結果"
+    );
+
+    addText(
         card,
         "div",
         answer,
@@ -344,101 +752,213 @@ function showAIAnswer(answer) {
     );
 
     aiResult.appendChild(card);
+
 }
+
+
+// ========================================
+// エラー表示
+// ========================================
 
 function showError(message) {
+
     const box = document.createElement("div");
+
     box.className = "error-message";
+
     box.textContent = message;
+
     aiResult.appendChild(box);
+
 }
 
+
+// ========================================
+// 検索実行
+// ========================================
+
 form.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const query = input.value.trim();
 
+
     if (!query) {
-        statusBox.textContent = "検索する言葉を入力してください。";
+
+        statusBox.textContent =
+            "検索する言葉を入力してください。";
+
         return;
+
     }
+
 
     if (query.length > 500) {
-        statusBox.textContent = "検索語は500文字以内にしてください。";
+
+        statusBox.textContent =
+            "検索語は500文字以内にしてください。";
+
         return;
+
     }
 
+
     aiResult.replaceChildren();
+
     localResult.replaceChildren();
 
-    const localMatches = getLocalMatches(query);
-    showLocalMatches(localMatches);
 
-    // AIに渡す辞書情報は、見つかった項目だけに限定
-    const dictionaryContext = localMatches
-        .map(item => {
-            return item.key + "\n" +
-                JSON.stringify(item.value, null, 2);
-        })
-        .join("\n\n")
-        .slice(0, 5000);
+    // 辞書検索
+
+    const matches = getLocalMatches(query);
+
+    showLocalMatches(matches);
+
+
+    // AIに渡す辞書データ
+
+    const dictionaryContext = matches.map(function(item, index) {
+
+        return {
+
+            rank: index + 1,
+
+            term: item.key,
+
+            matchReasons: item.reasons,
+
+            score: item.score,
+
+            entry: item.value
+
+        };
+
+    });
+
 
     searchButton.disabled = true;
+
     searchButton.textContent = "検索中...";
-    statusBox.textContent = "AIが解説を作成しています。少し待ってね。";
+
+
+    if (matches.length > 0) {
+
+        statusBox.textContent =
+            "辞書から" + matches.length +
+            "件を見つけました。AIが資料と関連知識を整理しています。";
+
+    } else {
+
+        statusBox.textContent =
+            "一致する辞書項目はありません。AIが一般知識の範囲で回答します。";
+
+    }
+
 
     try {
+
         const response = await fetch("/api/ask", {
+
             method: "POST",
+
             headers: {
+
                 "Content-Type": "application/json"
+
             },
+
             body: JSON.stringify({
+
                 question: query,
-                dictionaryContext: dictionaryContext
+
+                dictionaryContext: JSON.stringify(
+                    dictionaryContext
+                )
+
             })
+
         });
 
-        const result = await response.json().catch(() => ({}));
+
+        const result = await response
+            .json()
+            .catch(() => ({}));
+
 
         if (!response.ok) {
+
             throw new Error(
+
                 result.error ||
                 "AIへの接続に失敗しました。サーバーの設定を確認してください。"
+
             );
+
         }
+
 
         if (!result.answer) {
-            throw new Error("AIから回答を取得できませんでした。");
+
+            throw new Error(
+                "AIから回答を取得できませんでした。"
+            );
+
         }
 
+
         showAIAnswer(result.answer);
-        statusBox.textContent = "検索が完了しました。";
+
+        statusBox.textContent =
+            "検索が完了しました。";
+
 
     } catch (error) {
+
         console.error(error);
 
-        statusBox.textContent = "AI検索を完了できませんでした。";
+        statusBox.textContent =
+            "AI検索を完了できませんでした。";
 
         showError(
+
             error.message ||
-            "接続に失敗しました。server.py が起動しているか確認してください。"
+            "server.py が起動しているか確認してください。"
+
         );
 
     } finally {
+
         searchButton.disabled = false;
+
         searchButton.textContent = "AI検索";
+
     }
+
 });
 
+
+// ========================================
+// Escapeキーで検索結果を消去
+// ========================================
+
 input.addEventListener("keydown", function(event) {
+
     if (event.key === "Escape") {
+
         input.value = "";
+
         aiResult.replaceChildren();
+
         localResult.replaceChildren();
+
         statusBox.textContent = "";
+
     }
+
 });
+
 </script>
+
 </body>
 </html>
