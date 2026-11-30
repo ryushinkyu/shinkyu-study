@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>鍼灸Study - 公衆衛生学 一問一答</title>
+<title>鍼灸Study - 一問一答</title>
 <link rel="stylesheet" href="styli.css">
 
 <style>
@@ -13,17 +13,75 @@ body {
   background: #f5f5f5;
   box-sizing: border-box;
 }
+
 .container {
   width: 100%;
   max-width: 600px;
   margin: auto;
 }
+
 .card {
   background: white;
   padding: 20px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,.1);
 }
+
+.title {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+}
+
+.progress {
+  margin-top: 15px;
+  color: #666;
+  font-size: 14px;
+  text-align: center;
+}
+
+.questionBox {
+  margin-top: 20px;
+  padding: 18px;
+  background: #f9f9f9;
+  border-radius: 10px;
+  line-height: 1.8;
+  font-size: 18px;
+}
+
+.number {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.source {
+  font-size: 12px;
+  color: #888;
+  margin-top: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  font-size: 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.answerButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 button {
   width: 100%;
   margin-top: 12px;
@@ -35,33 +93,24 @@ button {
   color: white;
   cursor: pointer;
 }
+
 button:active {
   transform: scale(.98);
 }
+
 button:disabled {
   opacity: .6;
   cursor: default;
 }
-input {
-  width: 100%;
-  padding: 14px;
-  margin-top: 15px;
-  font-size: 16px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-}
-.answerButtons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.answerButtons button {
-  margin-top: 12px;
-}
+
 .dontKnow {
   background: #777;
 }
+
+.backButton {
+  background: #777;
+}
+
 .result {
   margin-top: 15px;
   padding: 16px;
@@ -69,21 +118,25 @@ input {
   line-height: 1.8;
   font-size: 16px;
 }
+
 .correct {
   background: #e8f5e9;
   color: #1b5e20;
   border: 2px solid #4caf50;
 }
+
 .wrong {
   background: #ffebee;
   color: #b71c1c;
   border: 2px solid #f44336;
 }
+
 .unknown {
   background: #fff8e1;
   color: #795548;
   border: 2px solid #ffca28;
 }
+
 .explanation {
   margin-top: 12px;
   padding: 14px;
@@ -91,24 +144,7 @@ input {
   border-radius: 10px;
   line-height: 1.8;
 }
-.questionBox {
-  margin-top: 20px;
-  padding: 18px;
-  background: #f9f9f9;
-  border-radius: 10px;
-  line-height: 1.8;
-  font-size: 18px;
-}
-.title {
-  text-align: center;
-  margin-bottom: 20px;
-}
-.progress {
-  margin-top: 10px;
-  color: #666;
-  font-size: 14px;
-  text-align: center;
-}
+
 .score {
   margin-top: 20px;
   padding: 15px;
@@ -119,142 +155,222 @@ input {
   font-weight: bold;
   line-height: 1.8;
 }
-.number {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 10px;
-}
-.small {
-  font-size: 13px;
-  color: #666;
-  line-height: 1.7;
+
+.error {
+  padding: 15px;
+  background: #ffebee;
+  color: #b71c1c;
+  border-radius: 10px;
+  line-height: 1.8;
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
   <div class="card">
-    <h2 class="title">🏥 公衆衛生学 一問一答</h2>
+
+    <h2 class="title">🧠 一問一答</h2>
+    <p class="subtitle" id="subjectName"></p>
+
     <div id="quizArea"></div>
 
     <button
       type="button"
-      style="background:#777"
+      class="backButton"
       onclick="location.href='oneQuestionMenu.html'">
       一問一答メニューに戻る
     </button>
+
   </div>
 </div>
 
-<script>
-const questions = [
-  {
-    no: "1",
-    q: "公衆衛生の主な目的は何か。",
-    a: ["集団の健康の保持・増進と疾病の予防"],
-    explanation: "公衆衛生は、個人だけでなく集団や地域社会を対象に、健康の保持・増進や疾病の予防を目指します。"
-  },
-  {
-    no: "2",
-    q: "公衆衛生は主に個人と集団のどちらを対象とするか。",
-    a: ["集団"],
-    explanation: "公衆衛生は、地域や社会などの集団を対象として、健康に影響する要因への対策を行います。"
-  },
-  {
-    no: "3",
-    q: "世界保健機関をアルファベット3文字で何というか。",
-    a: ["WHO"],
-    explanation: "WHOはWorld Health Organizationの略で、日本語では世界保健機関といいます。"
-  },
-  {
-    no: "4",
-    q: "WHOの日本語名称を答えよ。",
-    a: ["世界保健機関"],
-    explanation: "WHO（World Health Organization）は、国際的な保健衛生の向上を目的とする国連の専門機関です。"
-  },
-  {
-    no: "5",
-    q: "1978年のアルマ・アタ宣言で重視された考え方は何か。",
-    a: ["プライマリ・ヘルス・ケア", "プライマリヘルスケア", "PHC"],
-    explanation: "アルマ・アタ宣言では、プライマリ・ヘルス・ケア（PHC）が重視されました。住民参加や、身近で利用しやすい保健医療などが重要な考え方です。"
-  },
-  {
-    no: "6",
-    q: "健康増進や疾病予防を通して、集団の健康を支える活動を何というか。",
-    a: ["公衆衛生活動"],
-    explanation: "公衆衛生活動には、健康教育、疾病予防、健康診査、感染症対策など、集団の健康を守るための取り組みが含まれます。"
-  },
-  {
-    no: "7",
-    q: "SDGsのゴールは全部でいくつあるか。",
-    a: ["17", "17個", "17のゴール"],
-    explanation: "SDGs（持続可能な開発目標）は、2030年までに達成を目指す17のゴールから構成されています。"
-  },
-  {
-    no: "8",
-    q: "SDGsの目標3は何を目指しているか。",
-    a: ["すべての人に健康と福祉を"],
-    explanation: "目標3は「すべての人に健康と福祉を」です。あらゆる年齢の人々の健康的な生活を確保し、福祉を促進することを目指します。"
-  },
-  {
-    no: "9",
-    q: "SDGsの目標5は何を目指しているか。",
-    a: ["ジェンダー平等を実現しよう", "ジェンダー平等"],
-    explanation: "目標5は「ジェンダー平等を実現しよう」です。ジェンダー平等の達成と、すべての女性・女児のエンパワーメントを目指します。"
-  },
-  {
-    no: "10",
-    q: "性と生殖に関する健康と権利を何というか。",
-    a: ["リプロダクティブ・ヘルス／ライツ", "リプロダクティブヘルスライツ"],
-    explanation: "リプロダクティブ・ヘルス／ライツは、性と生殖に関する健康と権利を意味します。本人の意思や選択が尊重されることが重要です。"
-  },
-  {
-    no: "11",
-    q: "以前から知られていた感染症が再び公衆衛生上の問題となるものを何というか。",
-    a: ["再興感染症"],
-    explanation: "再興感染症は、過去に存在が知られていた感染症が、再び増加するなどして公衆衛生上の問題となったものです。結核などが代表例です。"
-  },
-  {
-    no: "12",
-    q: "新たに認識された、または新たな公衆衛生上の問題となった感染症を何というか。",
-    a: ["新興感染症"],
-    explanation: "新興感染症は、新たに出現したり、新たに公衆衛生上の問題として認識されたりした感染症を指します。分類は教材や出題年代にも注意して確認しましょう。"
-  },
-  {
-    no: "13",
-    q: "JICAの日本語名称を答えよ。",
-    a: ["国際協力機構"],
-    explanation: "JICAは国際協力機構の略称です。日本の政府開発援助（ODA）に関わる技術協力や資金協力などを担います。"
-  },
-  {
-    no: "14",
-    q: "保健所を設置する主体の例を1つ答えよ。",
-    a: ["都道府県", "保健所政令市", "特別区"],
-    explanation: "保健所は、都道府県、保健所政令市、特別区などが設置します。地域保健、感染症対策、食品衛生など幅広い公衆衛生業務を担います。"
-  },
-  {
-    no: "15",
-    q: "地域住民に健康相談や保健指導などを行う市町村の施設を何というか。",
-    a: ["市町村保健センター", "保健センター"],
-    explanation: "市町村保健センターは、住民に身近な健康相談、保健指導、健康診査などの地域保健サービスを行う施設です。"
-  }
-];
+<!-- 4択問題の元データを読み込む -->
+<script src="questions.js"></script>
 
-let index = 0;
-let score = 0;
-let answered = false;
-let unknownCount = 0;
+<script>
+"use strict";
+
+// =====================================
+// 基本設定
+// =====================================
 
 const quizArea = document.getElementById("quizArea");
 
+let questions = [];
+let index = 0;
+let score = 0;
+let unknownCount = 0;
+let answered = false;
+
+// =====================================
+// 科目・章の取得
+// =====================================
+
+// メニュー画面から保存された科目名
+const selectedSubject =
+  localStorage.getItem("oneQuestionSubject") || "公衆衛生学";
+
+// questions.js の実際の科目名に合わせる
+function getSubjectKey(subject) {
+
+  if (
+    subject === "公衆衛生学" ||
+    subject === "衛生学・公衆衛生学"
+  ) {
+    return "衛生学・公衆衛生学";
+  }
+
+  return subject;
+}
+
+const subjectKey = getSubjectKey(selectedSubject);
+
+// 分野・章の選択情報
+const selectedCategory =
+  localStorage.getItem("oneQuestionCategory") || "";
+
+// =====================================
+// 4択問題から一問一答を自動生成
+// =====================================
+
+function createOneQuestionData() {
+
+  if (
+    typeof allQuestions === "undefined" ||
+    !allQuestions[subjectKey]
+  ) {
+    quizArea.innerHTML = `
+      <div class="error">
+        問題データを読み込めませんでした。<br>
+        questions.js の科目名を確認してください。
+      </div>
+    `;
+    return [];
+  }
+
+  const chapters = allQuestions[subjectKey];
+
+  let chapterNames = Object.keys(chapters);
+
+  // 選択された章が存在する場合は、その章だけにする
+  if (selectedCategory) {
+
+    const matchedChapter = chapterNames.find(chapter => {
+      return chapter === selectedCategory;
+    });
+
+    if (matchedChapter) {
+      chapterNames = [matchedChapter];
+    }
+  }
+
+  const result = [];
+
+  chapterNames.forEach(chapterName => {
+
+    const chapterQuestions = chapters[chapterName];
+
+    chapterQuestions.forEach((mainQuestion, questionIndex) => {
+
+      // メイン問題を追加
+      addQuestion(
+        mainQuestion,
+        chapterName,
+        questionIndex,
+        "メイン問題"
+      );
+
+      // level1～level3も追加
+      ["level1", "level2", "level3"].forEach(level => {
+
+        if (mainQuestion[level]) {
+
+          addQuestion(
+            mainQuestion[level],
+            chapterName,
+            questionIndex,
+            level.toUpperCase()
+          );
+
+        }
+
+      });
+
+    });
+
+  });
+
+  function addQuestion(data, chapterName, questionIndex, levelName) {
+
+    if (
+      !data.question ||
+      !Array.isArray(data.choices) ||
+      typeof data.answer !== "number" ||
+      !data.choices[data.answer]
+    ) {
+      return;
+    }
+
+    result.push({
+      chapter: chapterName,
+      source: chapters[chapterName][questionIndex].source || "",
+      level: levelName,
+      q: data.question,
+      a: [data.choices[data.answer]],
+      explanation: data.explanation || "解説は登録されていません。"
+    });
+
+  }
+
+  return result;
+}
+
+// =====================================
+// 問題データを準備
+// =====================================
+
+questions = createOneQuestionData();
+
+document.getElementById("subjectName").textContent =
+  selectedSubject;
+
+// 問題がない場合
+if (questions.length === 0) {
+
+  quizArea.innerHTML = `
+    <div class="error">
+      表示できる問題がありません。<br><br>
+      questions.js に問題が登録されているか、
+      科目・章の設定を確認してください。
+    </div>
+  `;
+
+} else {
+
+  showQuiz();
+
+}
+
+// =====================================
+// 回答の比較処理
+// =====================================
+
 function normalize(text) {
+
   return String(text)
     .replace(/[\s・、。，,／/「」『』()（）\-‐‑–—]/g, "")
     .toLowerCase();
+
 }
 
+// =====================================
+// 問題表示
+// =====================================
+
 function showQuiz() {
+
   answered = false;
 
   if (index >= questions.length) {
@@ -265,60 +381,99 @@ function showQuiz() {
   const q = questions[index];
 
   quizArea.innerHTML = `
+
     <div class="progress">
       ${index + 1} / ${questions.length} 問
     </div>
 
     <div class="questionBox">
-      <div class="number">問題 ${q.no}</div>
-      <div>${q.q}</div>
+
+      <div class="number">
+        ${escapeHtml(q.chapter)} ／ ${escapeHtml(q.level)}
+      </div>
+
+      <div>
+        ${escapeHtml(q.q)}
+      </div>
+
+      ${
+        q.source
+          ? `<div class="source">出典：${escapeHtml(q.source)}</div>`
+          : ""
+      }
+
     </div>
 
     <input
       type="text"
       id="userAnswer"
-      placeholder="答えを入力"
+      placeholder="答えを入力してください"
       autocomplete="off">
 
     <div class="answerButtons">
-      <button type="button" id="answerButton">回答する</button>
-      <button type="button" id="dontKnowButton" class="dontKnow">わからない</button>
+
+      <button type="button" id="answerButton">
+        回答する
+      </button>
+
+      <button type="button" id="dontKnowButton" class="dontKnow">
+        わからない
+      </button>
+
     </div>
 
     <div id="result"></div>
+
   `;
 
-  document.getElementById("answerButton")
+  document
+    .getElementById("answerButton")
     .addEventListener("click", checkAnswer);
 
-  document.getElementById("dontKnowButton")
+  document
+    .getElementById("dontKnowButton")
     .addEventListener("click", showUnknown);
 
-  document.getElementById("userAnswer")
+  document
+    .getElementById("userAnswer")
     .addEventListener("keydown", function(event) {
-      if (event.key === "Enter") checkAnswer();
+
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+
     });
+
 }
 
+// =====================================
+// 回答チェック
+// =====================================
+
 function checkAnswer() {
+
   if (answered) return;
 
   const q = questions[index];
+
   const inputEl = document.getElementById("userAnswer");
+
   const userAnswer = inputEl.value.trim();
 
   if (!userAnswer) {
-    alert("答えを入力するか、「わからない」を押してください。");
+    alert("答えを入力してください。");
     return;
   }
 
   answered = true;
 
-  const correct = q.a.some(function(answer) {
+  const correct = q.a.some(answer => {
     return normalize(answer) === normalize(userAnswer);
   });
 
-  if (correct) score++;
+  if (correct) {
+    score++;
+  }
 
   showFeedback(
     correct ? "correct" : "wrong",
@@ -326,9 +481,15 @@ function checkAnswer() {
     q,
     userAnswer
   );
+
 }
 
+// =====================================
+// わからないボタン
+// =====================================
+
 function showUnknown() {
+
   if (answered) return;
 
   answered = true;
@@ -340,47 +501,75 @@ function showUnknown() {
     questions[index],
     ""
   );
+
 }
 
+// =====================================
+// 正誤・解説表示
+// =====================================
+
 function showFeedback(className, heading, q, userAnswer) {
+
   const result = document.getElementById("result");
 
   result.innerHTML = `
+
     <div class="result ${className}">
+
       <strong>${heading}</strong>
+
       <br><br>
-      <strong>正解：</strong>${escapeHtml(q.a[0])}
+
+      <strong>正解：</strong>
+      ${escapeHtml(q.a[0])}
+
       ${
         userAnswer && className === "wrong"
-          ? "<br><br><strong>あなたの答え：</strong>" + escapeHtml(userAnswer)
+          ? `<br><br><strong>あなたの答え：</strong>${escapeHtml(userAnswer)}`
           : ""
       }
+
     </div>
 
     <div class="explanation">
+
       <strong>📖 解説</strong>
+
       <br>
+
       ${escapeHtml(q.explanation)}
+
     </div>
 
     <button type="button" id="nextButton">
       ${index + 1 === questions.length ? "結果を見る" : "次の問題へ"}
     </button>
+
   `;
 
   document.getElementById("answerButton").disabled = true;
   document.getElementById("dontKnowButton").disabled = true;
   document.getElementById("userAnswer").disabled = true;
 
-  document.getElementById("nextButton")
+  document
+    .getElementById("nextButton")
     .addEventListener("click", function() {
+
       index++;
       showQuiz();
+
     });
+
 }
 
+// =====================================
+// HTML文字列の安全処理
+// =====================================
+
 function escapeHtml(text) {
+
   return String(text).replace(/[&<>"']/g, function(char) {
+
     return {
       "&": "&amp;",
       "<": "&lt;",
@@ -388,36 +577,62 @@ function escapeHtml(text) {
       '"': "&quot;",
       "'": "&#39;"
     }[char];
+
   });
+
 }
 
+// =====================================
+// 結果表示
+// =====================================
+
 function showResult() {
-  const percent = Math.round(score / questions.length * 100);
+
+  const percent = questions.length
+    ? Math.round(score / questions.length * 100)
+    : 0;
 
   quizArea.innerHTML = `
-    <h2 style="text-align:center">一問一答終了！</h2>
+
+    <h2 style="text-align:center">
+      一問一答終了！
+    </h2>
 
     <div class="score">
+
       ${questions.length}問中 ${score}問正解！
+
       <br>
+
       正答率：${percent}%
+
       <br>
+
       わからない：${unknownCount}問
+
     </div>
 
-    <button type="button" id="retryButton">もう一度挑戦</button>
+    <button type="button" id="retryButton">
+      もう一度挑戦
+    </button>
+
   `;
 
-  document.getElementById("retryButton")
+  document
+    .getElementById("retryButton")
     .addEventListener("click", function() {
+
       index = 0;
       score = 0;
       unknownCount = 0;
+
       showQuiz();
+
     });
+
 }
 
-showQuiz();
 </script>
+
 </body>
 </html>
