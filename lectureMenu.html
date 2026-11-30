@@ -1,61 +1,48 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>講義選択</title>
 
 <link rel="stylesheet" href="style.css">
-
 </head>
 
 <body>
 
 <div class="container">
 
-<div class="card">
+  <div class="card">
 
-<h2>📖 講義を選択</h2>
+    <h2>📖 講義を選択</h2>
 
-<button onclick="selectSubject('public')">
+    <button onclick="selectSubject('public')">
+      🏥 衛生学・公衆衛生学
+    </button>
 
-🏥 衛生学・公衆衛生学
+    <div style="height:10px;"></div>
 
-</button>
+    <button
+      style="background:#777;"
+      onclick="location.href='home.html'">
+      ホーム
+    </button>
 
-<button onclick="selectSubject('sinkyu')">
-
-🪡 総合鍼灸学
-
-</button>
-
-<div style="height:10px;"></div>
-
-<button
-style="background:#777;"
-onclick="location.href='home.html'"
->
-
-ホーム
-
-</button>
-
-</div>
+  </div>
 
 </div>
 
 <script>
 
-function selectSubject(subject){
+function selectSubject(subject) {
 
-localStorage.setItem(
-"lectureSubject",
-subject
-);
+  localStorage.setItem(
+    "lectureSubject",
+    subject
+  );
 
-location.href =
-"lecture.html";
+  location.href = "lecture.html";
 
 }
 
