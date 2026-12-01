@@ -2,193 +2,266 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>鍼灸Study - 章選択</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <title>鍼灸Study - 章選択</title>
 
-body {
-    margin: 0;
-    padding: 20px;
-    font-family: sans-serif;
-    background: #f4f7fb;
-    color: #333;
-}
+    <!-- 共通デザイン -->
+    <link rel="stylesheet" href="unified.css">
 
-.container {
-    max-width: 600px;
-    margin: 40px auto;
-    padding: 25px;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-}
+    <style>
+        .page-title {
+            text-align: center;
+            margin-bottom: 8px;
+        }
 
-h1 {
-    text-align: center;
-    color: #2563a6;
-    margin-bottom: 10px;
-}
+        .description {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
 
-.subject-name {
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    margin: 20px 0;
-}
+        .subject-name {
+            background: var(--main-light);
+            color: var(--main-dark);
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
 
-.description {
-    text-align: center;
-    color: #666;
-    margin-bottom: 25px;
-}
+        .section-label {
+            color: var(--main-color);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
 
-.chapter-button {
-    display: block;
-    width: 100%;
-    padding: 18px;
-    margin-bottom: 12px;
-    border: none;
-    border-radius: 10px;
-    background: #e8f2ff;
-    color: #245b91;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: left;
-    cursor: pointer;
-}
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-.chapter-button:hover {
-    background: #d5e8ff;
-}
+        .chapter-button {
+            width: 100%;
+            margin: 0;
+            padding: 16px;
 
-.notice {
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-    margin: 25px 0;
-}
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
 
-.back-button {
-    display: block;
-    width: 100%;
-    padding: 14px;
-    margin-top: 25px;
-    border: none;
-    border-radius: 10px;
-    background: #777;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-}
-</style>
+            background: #ffffff;
+            color: var(--text-main);
+
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+
+            text-align: left;
+            font-size: 16px;
+            font-weight: 600;
+
+            box-shadow: 0 2px 6px rgba(30, 70, 75, 0.05);
+        }
+
+        .chapter-button:hover {
+            background: var(--main-light);
+            color: var(--main-dark);
+        }
+
+        .chapter-arrow {
+            color: var(--main-color);
+            font-size: 20px;
+        }
+
+        .notice {
+            text-align: center;
+            color: var(--text-sub);
+            background: var(--background);
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .back-button {
+            background: #64777c;
+            margin-top: 24px;
+        }
+
+        .back-button:hover {
+            background: #4d6065;
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>📚 章を選択</h1>
+        <div class="card">
 
-    <p class="description">
-        学習したい章を選択してください
-    </p>
+            <h1 class="page-title">
+                📚 章を選択
+            </h1>
 
-    <div class="subject-name" id="subjectName"></div>
+            <p class="description">
+                学習したい章を選択してください
+            </p>
 
-    <div id="chapterList"></div>
+            <!-- 選択した科目 -->
+            <div class="subject-name" id="subjectName">
+                読み込み中...
+            </div>
 
-    <button class="back-button"
-        onclick="location.href='quizMenu.html'">
-        科目選択に戻る
-    </button>
+            <p class="section-label">
+                章一覧
+            </p>
 
-</div>
+            <!-- 章一覧 -->
+            <div id="chapterList" class="chapter-list"></div>
 
-<!-- 問題データを読み込む -->
-<script src="questions.js"></script>
+            <!-- 科目選択へ戻る -->
+            <button
+                type="button"
+                class="back-button"
+                onclick="goBack()">
+                ← 科目選択に戻る
+            </button>
 
-<script>
+        </div>
 
-// 選択した科目を取得
-const subject = localStorage.getItem("selectedSubject");
+    </div>
 
-const subjectName = document.getElementById("subjectName");
-const chapterList = document.getElementById("chapterList");
 
-// 科目名を表示
-if (!subject) {
+    <!-- 問題データ -->
+    <script src="questions.js"></script>
 
-    subjectName.textContent = "科目が選択されていません";
+    <script>
 
-} else {
+        // =====================================
+        // 選択した科目を取得
+        // =====================================
 
-    subjectName.textContent = subject;
+        const subject = localStorage.getItem("selectedSubject");
 
-}
+        const subjectName = document.getElementById("subjectName");
+        const chapterList = document.getElementById("chapterList");
 
-// 選択科目の章を取得
-function showChapters() {
 
-    if (!subject) {
-        chapterList.innerHTML =
-            "<p class='notice'>科目を選択してください。</p>";
-        return;
-    }
+        // =====================================
+        // 章一覧を表示
+        // =====================================
 
-    if (typeof allQuestions === "undefined" ||
-        !allQuestions[subject]) {
+        function showChapters() {
 
-        chapterList.innerHTML =
-            "<p class='notice'>この科目の問題は準備中です。</p>";
+            if (!subject) {
 
-        return;
-    }
+                subjectName.textContent = "科目が選択されていません";
 
-    const chapters = Object.keys(allQuestions[subject]);
+                chapterList.innerHTML =
+                    "<p class='notice'>科目選択画面から科目を選択してください。</p>";
 
-    if (chapters.length === 0) {
+                return;
+            }
 
-        chapterList.innerHTML =
-            "<p class='notice'>この科目の章は準備中です。</p>";
+            subjectName.textContent = subject;
 
-        return;
-    }
 
-    chapters.forEach(chapter => {
+            // questions.js のデータを確認
+            if (typeof allQuiz === "undefined" || !allQuiz[subject]) {
 
-        const button = document.createElement("button");
+                chapterList.innerHTML =
+                    "<p class='notice'>この科目の問題はまだ準備されていません。</p>";
 
-        button.className = "chapter-button";
-        button.textContent = chapter;
+                return;
+            }
 
-        button.addEventListener("click", () => {
-            startQuiz(chapter);
-        });
 
-        chapterList.appendChild(button);
+            // 登録されている章を取得
+            const questions = allQuiz[subject];
 
-    });
+            const chapters = [
+                ...new Set(
+                    questions
+                        .map(question => question.chapter)
+                        .filter(Boolean)
+                )
+            ];
 
-}
 
-// 章を選択
-function startQuiz(chapter) {
+            if (chapters.length === 0) {
 
-    localStorage.setItem("selectedChapter", chapter);
+                chapterList.innerHTML =
+                    "<p class='notice'>この科目の章は準備中です。</p>";
 
-    location.href = "quiz.html";
+                return;
+            }
 
-}
 
-// 表示
-showChapters();
+            // 章ボタンを作成
+            chapters.forEach(chapter => {
 
-</script>
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "chapter-button";
+
+                button.innerHTML = `
+                    <span>📖 ${chapter}</span>
+                    <span class="chapter-arrow">›</span>
+                `;
+
+                button.addEventListener("click", () => {
+
+                    startQuiz(chapter);
+
+                });
+
+                chapterList.appendChild(button);
+
+            });
+
+        }
+
+
+        // =====================================
+        // 章を選択
+        // =====================================
+
+        function startQuiz(chapter) {
+
+            // 選択した章を保存
+            localStorage.setItem("selectedChapter", chapter);
+
+            // クイズ画面へ移動
+            location.href = "quiz.html";
+
+        }
+
+
+        // =====================================
+        // 科目選択画面へ戻る
+        // =====================================
+
+        function goBack() {
+
+            location.href = "quizMenu.html";
+
+        }
+
+
+        // =====================================
+        // 初期表示
+        // =====================================
+
+        showChapters();
+
+    </script>
 
 </body>
 </html>

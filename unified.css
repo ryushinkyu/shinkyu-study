@@ -1,0 +1,384 @@
+
+/* ========================================
+   鍼灸Study 共通デザイン
+   Theme：清潔感・見やすさ・学習しやすさ
+======================================== */
+
+/* ===== カラーテーマ ===== */
+:root {
+  --main-color: #287c83;
+  --main-dark: #1d6269;
+  --main-light: #e5f3f3;
+
+  --background: #f4f7f8;
+  --card-background: #ffffff;
+
+  --text-main: #263238;
+  --text-sub: #68777d;
+
+  --border-color: #dce5e8;
+
+  --success: #2e9b68;
+  --success-light: #e5f5ec;
+
+  --danger: #dc5555;
+  --danger-light: #fff0f0;
+
+  --warning: #f2bd50;
+  --warning-light: #fff7df;
+
+  --shadow: 0 3px 12px rgba(30, 70, 75, 0.08);
+}
+
+
+/* ===== 全体 ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans JP",
+    sans-serif;
+
+  background: var(--background);
+  color: var(--text-main);
+
+  margin: 0;
+  padding: 20px;
+
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ===== コンテナ ===== */
+.container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+
+/* ===== カード ===== */
+.card {
+  background: var(--card-background);
+
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+
+  padding: 20px;
+  margin-bottom: 16px;
+
+  box-shadow: var(--shadow);
+
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+
+/* ===== タイトル ===== */
+h1 {
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--text-main);
+
+  margin-top: 0;
+  margin-bottom: 18px;
+
+  line-height: 1.4;
+}
+
+h2 {
+  font-size: 21px;
+  font-weight: 700;
+
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+
+/* ===== テキスト ===== */
+p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-main);
+}
+
+small {
+  color: var(--text-sub);
+}
+
+
+/* ===== ボタン ===== */
+button {
+  width: 100%;
+
+  padding: 13px 16px;
+  margin-top: 10px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: var(--main-color);
+  color: #ffffff;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    opacity 0.2s ease;
+}
+
+button:hover {
+  background: var(--main-dark);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* ===== 選択項目 ===== */
+.selectable {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.selectable:hover {
+  background: var(--main-light);
+}
+
+
+/* ===== ポイント・重要事項 ===== */
+.point {
+  background: var(--warning-light);
+
+  border-left: 5px solid var(--warning);
+  border-radius: 8px;
+
+  padding: 14px;
+  margin: 12px 0;
+}
+
+
+/* ===== 赤文字 ===== */
+.red {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+
+/* ===== 正解・不正解 ===== */
+.correct {
+  background: var(--success) !important;
+  color: #ffffff !important;
+}
+
+.wrong {
+  background: var(--danger) !important;
+  color: #ffffff !important;
+}
+
+
+/* ===== 入力欄 ===== */
+input,
+select,
+textarea {
+  width: 100%;
+
+  padding: 12px 14px;
+  margin-top: 10px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: var(--text-main);
+
+  font-size: 16px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--main-color);
+  box-shadow: 0 0 0 3px rgba(40, 124, 131, 0.12);
+}
+
+
+/* ===== リンク ===== */
+a {
+  color: var(--main-color);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+
+/* ===== 画面下部固定 ===== */
+.fixed-bottom {
+  position: fixed;
+
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+
+  background: #ffffff;
+
+  padding: 12px 16px;
+
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.08);
+
+  z-index: 100;
+}
+
+
+/* ===== クイズ関連 ===== */
+.quiz-card {
+  background: #ffffff;
+
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+
+  padding: 20px;
+  margin-bottom: 18px;
+
+  box-shadow: var(--shadow);
+}
+
+.quiz-btn {
+  background: var(--main-color);
+  color: #ffffff;
+}
+
+.quiz-level {
+  display: inline-block;
+
+  background: var(--main-light);
+  color: var(--main-dark);
+
+  padding: 5px 12px;
+  border-radius: 20px;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+/* ===== 区切り線 ===== */
+hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 20px 0;
+}
+
+
+/* ===== リスト ===== */
+ul,
+ol {
+  padding-left: 24px;
+  line-height: 1.8;
+}
+
+
+/* ===== テーブル ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+th,
+td {
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  text-align: left;
+}
+
+th {
+  background: var(--main-light);
+  color: var(--main-dark);
+}
+
+
+/* ===== スマートフォン対応 ===== */
+@media screen and (max-width: 600px) {
+
+  body {
+    padding: 14px;
+    padding-bottom: 90px;
+  }
+
+  .container {
+    width: 100%;
+  }
+
+  .card,
+  .quiz-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  p {
+    font-size: 15px;
+  }
+
+  button {
+    padding: 14px;
+    font-size: 16px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+}
+
+
+/* ===== アクセシビリティ ===== */
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(40, 124, 131, 0.4);
+  outline-offset: 3px;
+}

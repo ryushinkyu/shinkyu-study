@@ -2,143 +2,220 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>鍼灸Study - クイズ科目選択</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-body {
-    padding: 10px;
-    background: #f5f5f5;
-    box-sizing: border-box;
-}
+    <title>鍼灸Study - クイズ科目選択</title>
 
-.container {
-    width: 100%;
-    max-width: 500px;
-    margin: auto;
-}
+    <!-- 共通デザイン -->
+    <link rel="stylesheet" href="unified.css">
 
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
+    <style>
+        /* ===== クイズ科目選択画面 ===== */
 
-.title {
-    text-align: center;
-    margin-bottom: 10px;
-}
+        .page-title {
+            text-align: center;
+            margin-bottom: 8px;
+        }
 
-.sub {
-    text-align: center;
-    color: #666;
-    font-size: 14px;
-    margin-bottom: 20px;
-}
+        .page-subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
 
-.subjectBtn {
-    width: 100%;
-    margin-top: 12px;
-    padding: 15px;
-    font-size: 16px;
-    border: none;
-    border-radius: 10px;
-    background: #2196f3;
-    color: white;
-    cursor: pointer;
-    text-align: left;
-}
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-.subjectBtn:active {
-    transform: scale(0.98);
-}
+        .subject-btn {
+            width: 100%;
+            margin: 0;
+            padding: 16px;
 
-.homeBtn {
-    width: 100%;
-    margin-top: 20px;
-    padding: 14px;
-    font-size: 16px;
-    border: none;
-    border-radius: 10px;
-    background: #777;
-    color: white;
-    cursor: pointer;
-}
-</style>
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            text-align: left;
+
+            background: #ffffff;
+            color: var(--text-main);
+
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+
+            font-size: 15px;
+            font-weight: 600;
+
+            box-shadow: 0 2px 6px rgba(30, 70, 75, 0.05);
+        }
+
+        .subject-btn:hover {
+            background: var(--main-light);
+            color: var(--main-dark);
+        }
+
+        .subject-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subject-icon {
+            font-size: 20px;
+        }
+
+        .subject-arrow {
+            color: var(--main-color);
+            font-size: 20px;
+        }
+
+        .home-btn {
+            margin-top: 24px;
+            background: #64777c;
+        }
+
+        .home-btn:hover {
+            background: #4d6065;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--main-color);
+            margin-bottom: 12px;
+        }
+
+        @media screen and (max-width: 600px) {
+            .subject-btn {
+                padding: 15px 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
-    <div class="card">
+    <div class="container">
 
-        <h1 class="title">📚 クイズ</h1>
+        <div class="card">
 
-        <p class="sub">
-            学習する科目を選択してください
-        </p>
+            <!-- タイトル -->
+            <h1 class="page-title">
+                📚 クイズ
+            </h1>
 
-        <div id="subjectList"></div>
+            <p class="page-subtitle">
+                学習したい科目を選択してください
+            </p>
 
-        <button class="homeBtn"
-            onclick="location.href='home.html'">
-            ホームへ戻る
-        </button>
+            <p class="section-label">
+                科目一覧
+            </p>
+
+            <!-- 科目一覧 -->
+            <div id="subjectList" class="subject-list"></div>
+
+            <!-- ホームへ戻る -->
+            <button
+                type="button"
+                class="home-btn"
+                onclick="goHome()">
+                ← ホームへ戻る
+            </button>
+
+        </div>
 
     </div>
-</div>
 
-<script>
 
-// 科目一覧
-const subjects = [
-    "医療概論",
-    "衛生学・公衆衛生学",
-    "関係法規",
-    "解剖学",
-    "生理学",
-    "病理学概論",
-    "臨床医学総論",
-    "臨床医学各論",
-    "リハビリテーション医学",
-    "東洋医学概論",
-    "経絡経穴概論",
-    "東洋医学臨床論"
-];
+    <script>
 
-// 科目ボタンを表示
-const subjectList = document.getElementById("subjectList");
+        // =====================================
+        // 科目一覧
+        // =====================================
 
-subjects.forEach(subject => {
+        const subjects = [
+            "医療概論",
+            "衛生学・公衆衛生学",
+            "関係法規",
+            "解剖学",
+            "生理学",
+            "病理学概論",
+            "臨床医学総論",
+            "臨床医学各論",
+            "リハビリテーション医学",
+            "東洋医学概論",
+            "経絡経穴概論",
+            "東洋医学臨床論"
+        ];
 
-    const button = document.createElement("button");
 
-    button.className = "subjectBtn";
-    button.textContent = "📖 " + subject;
+        // =====================================
+        // 科目ボタンの表示
+        // =====================================
 
-    button.addEventListener("click", () => {
-        selectSubject(subject);
-    });
+        const subjectList = document.getElementById("subjectList");
 
-    subjectList.appendChild(button);
+        subjects.forEach(subject => {
 
-});
+            const button = document.createElement("button");
 
-// 科目を選択
-function selectSubject(subject) {
+            button.type = "button";
+            button.className = "subject-btn";
 
-    localStorage.setItem("selectedSubject", subject);
+            button.innerHTML = `
+                <span class="subject-name">
+                    <span class="subject-icon">📖</span>
+                    <span>${subject}</span>
+                </span>
 
-    // 以前選択した章をいったん消す
-    localStorage.removeItem("selectedChapter");
+                <span class="subject-arrow">›</span>
+            `;
 
-    location.href = "chapterMenu.html";
-}
+            button.addEventListener("click", () => {
+                selectSubject(subject);
+            });
 
-</script>
+            subjectList.appendChild(button);
+
+        });
+
+
+        // =====================================
+        // 科目を選択
+        // =====================================
+
+        function selectSubject(subject) {
+
+            // 選択した科目を保存
+            localStorage.setItem("selectedSubject", subject);
+
+            // 前回選択した章をリセット
+            localStorage.removeItem("selectedChapter");
+
+            // 章選択画面へ移動
+            location.href = "chapterMenu.html";
+
+        }
+
+
+        // =====================================
+        // ホームへ戻る
+        // =====================================
+
+        function goHome() {
+
+            location.href = "home.html";
+
+        }
+
+    </script>
 
 </body>
 </html>
