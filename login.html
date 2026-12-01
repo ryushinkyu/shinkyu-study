@@ -1,4 +1,4 @@
-
+\
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -15,62 +15,48 @@
   <style>
     .login-container {
       max-width: 460px;
-      margin: 0 auto;
+      margin: 40px auto;
     }
 
     .login-card {
-      padding: 28px 22px;
+      padding: 30px 24px;
     }
 
     .login-header {
       text-align: center;
-      margin-bottom: 26px;
+      margin-bottom: 28px;
     }
 
     .login-icon {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--main-light);
-      border-radius: 22px;
-      font-size: 34px;
-    }
-
-    .login-header h2 {
-      margin: 0 0 8px;
-      font-size: 24px;
+      font-size: 46px;
+      margin-bottom: 10px;
     }
 
     .login-header p {
-      margin: 0;
       color: var(--text-sub);
-      font-size: 13px;
+      font-size: 14px;
     }
 
-    .input-group {
-      margin-bottom: 18px;
+    .form-group {
+      margin-bottom: 22px;
     }
 
-    .input-group label {
+    .form-group label {
       display: block;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
       font-size: 14px;
       font-weight: bold;
-      color: var(--text-main);
     }
 
-    .input-group input {
+    .form-group input {
       width: 100%;
-      box-sizing: border-box;
-      min-height: 48px;
-      padding: 12px;
+      min-height: 54px;
+      padding: 14px;
       border: 1px solid var(--border-color);
       border-radius: 10px;
+      font-size: 17px;
       background: white;
-      font-size: 16px;
+      color: var(--text-main);
     }
 
     .password-wrap {
@@ -78,220 +64,263 @@
     }
 
     .password-wrap input {
-      padding-right: 65px;
+      padding-right: 85px;
     }
 
-    .toggle-password {
+    .password-toggle {
       position: absolute;
-      right: 8px;
       top: 50%;
+      right: 10px;
       transform: translateY(-50%);
-      padding: 7px;
+      width: auto;
       margin: 0;
+      padding: 8px 12px;
       border: none;
-      background: transparent;
-      color: var(--main-color);
-      font-size: 12px;
+      border-radius: 7px;
+      background: var(--main-light);
+      color: var(--main-dark);
+      font-size: 13px;
       cursor: pointer;
     }
 
-    .login-message {
-      display: none;
-      padding: 11px;
-      margin: 15px 0;
-      border-radius: 9px;
-      background: var(--danger-light);
-      color: var(--danger);
-      font-size: 13px;
-      line-height: 1.6;
+    .password-toggle:hover {
+      background: #d8eeee;
     }
 
     .login-button {
       width: 100%;
-      min-height: 50px;
+      min-height: 54px;
       margin-top: 8px;
-      font-size: 16px;
-      font-weight: bold;
-    }
-
-    .login-button:disabled {
-      opacity: 0.6;
-      cursor: wait;
     }
 
     .back-button {
       width: 100%;
+      min-height: 50px;
       margin-top: 12px;
-      background: #68777d;
+      background: #edf1f2;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
     }
 
-    .login-footer {
-      margin-top: 22px;
-      text-align: center;
-      color: var(--text-sub);
-      font-size: 12px;
+    .back-button:hover {
+      background: #e1e8ea;
+    }
+
+    .error-message {
+      display: none;
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 9px;
+      background: var(--danger-light);
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      .login-card {
+        padding: 24px 18px;
+      }
     }
   </style>
-
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-      authDomain: "shinkyu-study.firebaseapp.com",
-      projectId: "shinkyu-study"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-  </script>
 </head>
 
 <body>
 
-<div class="container login-container">
-  <div class="card login-card">
+  <main class="container login-container">
 
-    <div class="login-header">
-      <div class="login-icon">🔐</div>
-      <h2>ログイン</h2>
-      <p>登録したユーザー情報を入力してください</p>
-    </div>
+    <section class="card login-card">
 
-    <form id="loginForm">
+      <header class="login-header">
+        <div class="login-icon">🔐</div>
+        <h1>ログイン</h1>
+        <p>ユーザー名とパスワードを入力してください。</p>
+      </header>
 
-      <div class="input-group">
-        <label for="username">ユーザー名</label>
-        <input
-          type="text"
-          id="username"
-          placeholder="ユーザー名を入力"
-          autocomplete="username"
-          required>
-      </div>
+      <form id="loginForm">
 
-      <div class="input-group">
-        <label for="password">パスワード</label>
-
-        <div class="password-wrap">
+        <div class="form-group">
+          <label for="username">ユーザー名</label>
           <input
-            type="password"
-            id="password"
-            placeholder="パスワードを入力"
-            autocomplete="current-password"
+            type="text"
+            id="username"
+            placeholder="ユーザー名"
+            autocomplete="username"
             required>
-
-          <button
-            type="button"
-            class="toggle-password"
-            id="togglePassword">
-            表示
-          </button>
         </div>
-      </div>
 
-      <div
-        id="loginMessage"
-        class="login-message"
-        role="alert">
-      </div>
+        <div class="form-group">
+          <label for="password">パスワード</label>
 
-      <button
-        type="submit"
-        class="login-button"
-        id="loginButton">
-        ログイン
-      </button>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="パスワードを入力"
+              autocomplete="current-password"
+              required>
 
-    </form>
+            <button
+              type="button"
+              id="togglePassword"
+              class="password-toggle">
+              表示
+            </button>
+          </div>
+        </div>
 
-    <button
-      type="button"
-      class="back-button"
-      onclick="location.href='index.html'">
-      戻る
-    </button>
+        <div id="errorMessage" class="error-message" role="alert"></div>
 
-    <div class="login-footer">
-      鍼灸Study
-    </div>
+        <button
+          type="submit"
+          id="loginButton"
+          class="login-button">
+          ログイン
+        </button>
 
-  </div>
-</div>
+        <button
+          type="button"
+          class="back-button"
+          onclick="location.href='index.html'">
+          ← 戻る
+        </button>
 
-<script>
-"use strict";
+      </form>
 
-const loginForm = document.getElementById("loginForm");
-const usernameInput = document.getElementById("username");
-const passwordInput = document.getElementById("password");
-const loginButton = document.getElementById("loginButton");
-const loginMessage = document.getElementById("loginMessage");
-const togglePassword = document.getElementById("togglePassword");
+    </section>
 
-// エラー表示
-function showMessage(message) {
-  loginMessage.textContent = message;
-  loginMessage.style.display = "block";
-}
+  </main>
 
-// エラー非表示
-function clearMessage() {
-  loginMessage.textContent = "";
-  loginMessage.style.display = "none";
-}
+  <script>
+    // =====================================
+    // Firebase設定
+    // =====================================
 
-// パスワード表示切り替え
-togglePassword.addEventListener("click", function() {
-  const isHidden = passwordInput.type === "password";
+    const firebaseConfig = {
+      apiKey: "AIzaSyCP1hLNtyAsrWg27puxdgOdHz6ZAHt4EM",
+      authDomain: "shinkyu-study.firebaseapp.com",
+      projectId: "shinkyu-study"
+    };
 
-  passwordInput.type = isHidden ? "text" : "password";
-  togglePassword.textContent = isHidden ? "隠す" : "表示";
-});
-
-// ログイン処理
-loginForm.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  clearMessage();
-
-  const username = usernameInput.value.trim();
-  const password = passwordInput.value;
-
-  if (!username || !password) {
-    showMessage("ユーザー名とパスワードを入力してください。");
-    return;
-  }
-
-  loginButton.disabled = true;
-  loginButton.textContent = "ログイン中...";
-
-  try {
-    const doc = await db.collection("users").doc(username).get();
-
-    if (!doc.exists) {
-      showMessage("ユーザーが存在しません。入力内容を確認してください。");
-      return;
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
     }
 
-    const user = doc.data();
+    const db = firebase.firestore();
 
-    if (user.password === password) {
-      localStorage.setItem("currentUser", username);
-      location.href = "home.html";
-      return;
+    // =====================================
+    // パスワード表示切り替え
+    // =====================================
+
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", () => {
+
+      const isPassword = passwordInput.type === "password";
+
+      passwordInput.type = isPassword ? "text" : "password";
+
+      togglePassword.textContent = isPassword ? "非表示" : "表示";
+
+    });
+
+    // =====================================
+    // エラー表示
+    // =====================================
+
+    function showError(message) {
+
+      const errorMessage = document.getElementById("errorMessage");
+
+      errorMessage.textContent = message;
+      errorMessage.classList.add("show");
+
     }
 
-    showMessage("パスワードが違います。もう一度確認してください。");
+    function clearError() {
 
-  } catch (error) {
-    console.error("ログインエラー:", error);
-    showMessage("通信エラーが発生しました。時間をおいて再度お試しください。");
+      const errorMessage = document.getElementById("errorMessage");
 
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "ログイン";
-  }
-});
-</script>
+      errorMessage.textContent = "";
+      errorMessage.classList.remove("show");
+
+    }
+
+    // =====================================
+    // ログイン処理
+    // =====================================
+
+    let loggingIn = false;
+
+    document.getElementById("loginForm")
+      .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (loggingIn) return;
+
+        clearError();
+
+        const username =
+          document.getElementById("username").value.trim();
+
+        const password = passwordInput.value;
+
+        if (!username || !password) {
+          showError("ユーザー名とパスワードを入力してください。");
+          return;
+        }
+
+        loggingIn = true;
+
+        const loginButton = document.getElementById("loginButton");
+
+        loginButton.disabled = true;
+        loginButton.textContent = "確認中...";
+
+        try {
+
+          const doc = await db.collection("users").doc(username).get();
+
+          if (!doc.exists) {
+            showError("ユーザーが見つかりません。");
+            return;
+          }
+
+          const user = doc.data();
+
+          if (user.password !== password) {
+            showError("パスワードが違います。");
+            return;
+          }
+
+          localStorage.setItem("currentUser", username);
+
+          location.href = "home.html";
+
+        } catch (error) {
+
+          console.error("ログインエラー:", error);
+
+          showError("通信エラーが発生しました。時間をおいて再度お試しください。");
+
+        } finally {
+
+          loggingIn = false;
+
+          loginButton.disabled = false;
+          loginButton.textContent = "ログイン";
+
+        }
+
+      });
+
+  </script>
 
 </body>
 </html>
+
