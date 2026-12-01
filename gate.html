@@ -1,59 +1,294 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>鍼灸Study - 入室</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>鍼灸Study - 入室</title>
+
+    <link rel="stylesheet" href="unified.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .gate-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .gate-card {
+            text-align: center;
+            padding: 32px 24px;
+        }
+
+        .gate-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 18px;
+            border-radius: 22px;
+
+            background: var(--main-light);
+            color: var(--main-color);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 38px;
+        }
+
+        .gate-title {
+            font-size: 27px;
+            margin-bottom: 6px;
+        }
+
+        .gate-subtitle {
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .input-label {
+            display: block;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 75px;
+            margin-top: 0;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+
+            width: auto;
+            margin: 0;
+            padding: 7px 10px;
+
+            background: var(--main-light);
+            color: var(--main-dark);
+
+            font-size: 12px;
+            border-radius: 7px;
+        }
+
+        .toggle-password:hover {
+            background: #d3e9e9;
+        }
+
+        .enter-button {
+            margin-top: 20px;
+            padding: 15px;
+        }
+
+        .gate-note {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 22px;
+        }
+
+        .error-message {
+            display: none;
+            background: var(--danger-light);
+            color: var(--danger);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 12px;
+            text-align: left;
+        }
+
+        @media screen and (max-width: 600px) {
+            .gate-card {
+                padding: 28px 20px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
-  <div class="card">
+    <div class="gate-container">
 
-    <h2>鍼灸Study</h2>
-    <p>合言葉を入力してください</p>
+        <div class="card gate-card">
 
-    <input type="password" id="pass" placeholder="パスワード">
+            <div class="gate-icon">📚</div>
 
-    <button onclick="check()">入る</button>
+            <h1 class="gate-title">鍼灸Study</h1>
 
-  </div>
-</div>
+            <p class="gate-subtitle">
+                鍼灸学生のための学習サポート
+            </p>
 
-<script>
+            <label class="input-label" for="pass">
+                合言葉を入力してください
+            </label>
 
-// Enterキー対応（便利）
-document.getElementById("pass").addEventListener("keypress", function(e){
-  if(e.key === "Enter"){
-    check();
-  }
-});
+            <div class="password-wrapper">
 
-function check(){
+                <input
+                    type="password"
+                    id="pass"
+                    placeholder="合言葉"
+                    autocomplete="off">
 
-const pass = document.getElementById("pass").value.trim();
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword">
+                    表示
+                </button>
 
-// 空チェック
-if(!pass){
-alert("入力してください");
-return;
-}
+            </div>
 
-// パスワード
-if(pass === "sums2026"){
+            <div
+                class="error-message"
+                id="errorMessage"
+                role="alert">
+            </div>
 
-localStorage.setItem("gate", "ok");
-location.href = "index.html";
+            <button
+                type="button"
+                class="enter-button"
+                id="enterButton">
+                入室する →
+            </button>
 
-}else{
-alert("パスワードが違います");
-}
+            <p class="gate-note">
+                鍼灸Studyで毎日の学習を始めましょう
+            </p>
 
-}
+        </div>
 
-</script>
+    </div>
+
+
+    <script>
+
+        // =====================================
+        // パスワード表示・非表示
+        // =====================================
+
+        const passInput = document.getElementById("pass");
+
+        const toggleButton =
+            document.getElementById("togglePassword");
+
+        toggleButton.addEventListener("click", () => {
+
+            if (passInput.type === "password") {
+
+                passInput.type = "text";
+                toggleButton.textContent = "非表示";
+
+            } else {
+
+                passInput.type = "password";
+                toggleButton.textContent = "表示";
+
+            }
+
+        });
+
+
+        // =====================================
+        // エラーメッセージ
+        // =====================================
+
+        function showError(message) {
+
+            const error = document.getElementById("errorMessage");
+
+            error.textContent = message;
+            error.style.display = "block";
+
+        }
+
+
+        // =====================================
+        // 合言葉確認
+        // =====================================
+
+        function check() {
+
+            const pass = passInput.value.trim();
+
+            const error = document.getElementById("errorMessage");
+
+            error.style.display = "none";
+
+            // 空欄チェック
+            if (!pass) {
+
+                showError("合言葉を入力してください。");
+
+                passInput.focus();
+
+                return;
+
+            }
+
+
+            // 合言葉確認
+            if (pass === "sums2026") {
+
+                localStorage.setItem("gate", "ok");
+
+                location.href = "index.html";
+
+            } else {
+
+                showError("合言葉が違います。もう一度確認してください。");
+
+                passInput.value = "";
+                passInput.focus();
+
+            }
+
+        }
+
+
+        // =====================================
+        // ボタン操作
+        // =====================================
+
+        document
+            .getElementById("enterButton")
+            .addEventListener("click", check);
+
+
+        // =====================================
+        // Enterキー対応
+        // =====================================
+
+        passInput.addEventListener("keydown", function(e) {
+
+            if (e.key === "Enter") {
+
+                check();
+
+            }
+
+        });
+
+    </script>
 
 </body>
 </html>

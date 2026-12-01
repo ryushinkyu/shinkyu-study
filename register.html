@@ -1,195 +1,427 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - 新規登録</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>新規登録</title>
+  <link rel="stylesheet" href="unified.css">
 
-<link rel="stylesheet" href="style.css">
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    .register-container {
+      max-width: 480px;
+      margin: 35px auto;
+    }
 
-<script>
+    .register-card {
+      padding: 28px 24px;
+    }
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-  authDomain: "shinkyu-study.firebaseapp.com",
-  projectId: "shinkyu-study"
-};
+    .register-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
 
-firebase.initializeApp(firebaseConfig);
+    .register-icon {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
 
-const db = firebase.firestore();
+    .register-header p {
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.7;
+    }
 
-</script>
+    .form-group {
+      margin-bottom: 18px;
+    }
 
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: white;
+      color: var(--text-main);
+      font-size: 15px;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 75px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      width: auto;
+      margin: 0;
+      padding: 6px 9px;
+      background: var(--main-light);
+      color: var(--main-dark);
+      border: 0;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .password-toggle:hover {
+      background: #d8eeee;
+    }
+
+    .form-note {
+      margin-top: 6px;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .error-message {
+      display: none;
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: 9px;
+      background: var(--danger-light);
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .register-button {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .back-button {
+      width: 100%;
+      margin-top: 12px;
+      background: #edf1f2;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .back-button:hover {
+      background: #e1e8ea;
+    }
+
+    @media (max-width: 600px) {
+      .register-card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+  <main class="container register-container">
+
+    <section class="card register-card">
+
+      <header class="register-header">
+        <div class="register-icon">📝</div>
+        <h1>新規登録</h1>
+        <p>
+          鍼灸Studyへようこそ。<br>
+          必要な情報を入力して登録してください。
+        </p>
+      </header>
+
+      <form id="registerForm">
+
+        <div class="form-group">
+          <label for="fullname">氏名</label>
+          <input
+            type="text"
+            id="fullname"
+            placeholder="例：山田 太郎"
+            autocomplete="name"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="username">ユーザー名</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="ログイン時に使用します"
+            autocomplete="username"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">パスワード</label>
+
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="4文字以上"
+              autocomplete="new-password"
+              minlength="4"
+              required>
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="password-toggle">
+              表示
+            </button>
+          </div>
 
-<div class="card">
+          <p class="form-note">
+            パスワードは4文字以上で入力してください。
+          </p>
+        </div>
 
-<h2>新規登録</h2>
+        <div class="form-group">
+          <label for="grade">学年</label>
 
-<input type="text" id="fullname" placeholder="本名">
+          <select id="grade" required>
+            <option value="">学年を選択してください</option>
+            <option value="1年">1年</option>
+            <option value="2年">2年</option>
+            <option value="3年">3年</option>
+          </select>
+        </div>
 
-<input type="text" id="username" placeholder="ユーザー名">
+        <div id="errorMessage" class="error-message" role="alert"></div>
 
-<input type="password" id="password" placeholder="パスワード">
+        <button
+          type="submit"
+          id="registerButton"
+          class="register-button">
+          登録する
+        </button>
 
-<!-- 学年 -->
-<select id="grade">
+        <button
+          type="button"
+          class="back-button"
+          onclick="location.href='loginOrRegister.html'">
+          ← 戻る
+        </button>
 
-<option value="">学年を選択</option>
+      </form>
 
-<option value="1年">1年</option>
+    </section>
 
-<option value="2年">2年</option>
+  </main>
 
-<option value="3年">3年</option>
+  <script>
+    // =====================================
+    // Firebase設定
+    // =====================================
 
-</select>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
+      authDomain: "shinkyu-study.firebaseapp.com",
+      projectId: "shinkyu-study"
+    };
 
-<button onclick="register()">
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
 
-登録
+    const db = firebase.firestore();
 
-</button>
+    // =====================================
+    // パスワード表示切り替え
+    // =====================================
 
-<button
-style="background:#777;"
-onclick="location.href='loginOrRegister.html'"
->
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
 
-戻る
+    togglePassword.addEventListener("click", () => {
 
-</button>
+      const isPassword = passwordInput.type === "password";
 
-</div>
+      passwordInput.type = isPassword ? "text" : "password";
 
-</div>
+      togglePassword.textContent = isPassword ? "非表示" : "表示";
 
-<script>
+    });
 
-function register(){
+    // =====================================
+    // エラー表示
+    // =====================================
 
-const fullname =
-document.getElementById("fullname").value.trim();
+    function showError(message) {
 
-const username =
-document.getElementById("username").value.trim();
+      const errorMessage = document.getElementById("errorMessage");
 
-const password =
-document.getElementById("password").value;
+      errorMessage.textContent = message;
+      errorMessage.classList.add("show");
 
-const grade =
-document.getElementById("grade").value;
+    }
 
+    function clearError() {
 
-// ========================================
-// 入力チェック
-// ========================================
+      const errorMessage = document.getElementById("errorMessage");
 
-if(!fullname || !username || !password || !grade){
+      errorMessage.textContent = "";
+      errorMessage.classList.remove("show");
 
-alert("全て入力してください");
+    }
 
-return;
+    // =====================================
+    // 新規登録
+    // =====================================
 
-}
+    let registering = false;
 
-if(password.length < 4){
+    document.getElementById("registerForm")
+      .addEventListener("submit", async function(event) {
 
-alert("パスワードは4文字以上にしてください");
+        event.preventDefault();
 
-return;
+        if (registering) {
+          return;
+        }
 
-}
+        clearError();
 
+        const fullname =
+          document.getElementById("fullname").value.trim();
 
-// ========================================
-// ユーザー名重複チェック
-// ========================================
+        const username =
+          document.getElementById("username").value.trim();
 
-db.collection("users").doc(username).get()
+        const password =
+          passwordInput.value;
 
-.then(doc => {
+        const grade =
+          document.getElementById("grade").value;
 
-if(doc.exists){
+        // =====================================
+        // 入力チェック
+        // =====================================
 
-alert("このユーザー名は使われています");
+        if (!fullname || !username || !password || !grade) {
 
-return;
+          showError("すべての項目を入力してください。");
+          return;
 
-}
+        }
 
+        if (password.length < 4) {
 
-// ========================================
-// 会員番号生成
-// ========================================
+          showError("パスワードは4文字以上にしてください。");
+          return;
 
-db.collection("users").get()
+        }
 
-.then(snapshot => {
+        if (username.length > 30) {
 
-const number = snapshot.size + 1;
+          showError("ユーザー名は30文字以内にしてください。");
+          return;
 
-const memberId =
-"ST" + String(number).padStart(3,"0");
+        }
 
+        registering = true;
 
-// ========================================
-// 保存
-// ========================================
+        const registerButton =
+          document.getElementById("registerButton");
 
-db.collection("users").doc(username).set({
+        registerButton.disabled = true;
+        registerButton.textContent = "登録中...";
 
-fullname: fullname,
+        try {
 
-username: username,
+          // =====================================
+          // ユーザー名の重複チェック
+          // =====================================
 
-password: password,
+          const userRef = db.collection("users").doc(username);
 
-grade: grade,
+          const existingUser = await userRef.get();
 
-memberId: memberId
+          if (existingUser.exists) {
 
-})
+            showError("このユーザー名はすでに使用されています。");
+            return;
 
-.then(()=>{
+          }
 
-alert("登録完了！");
+          // =====================================
+          // 会員番号生成
+          // =====================================
 
-// ログイン状態
-localStorage.setItem(
-"currentUser",
-username
-);
+          const snapshot = await db.collection("users").get();
 
-location.href = "home.html";
+          const number = snapshot.size + 1;
 
-})
+          const memberId =
+            "ST" + String(number).padStart(3, "0");
 
-.catch(err=>{
+          // =====================================
+          // ユーザー情報保存
+          // =====================================
 
-console.error(err);
+          await userRef.set({
 
-alert("登録エラー");
+            fullname: fullname,
+            username: username,
+            password: password,
+            grade: grade,
+            memberId: memberId
 
-});
+          });
 
-});
+          // =====================================
+          // 登録完了
+          // =====================================
 
-});
+          localStorage.setItem("currentUser", username);
 
-}
+          alert(
+            "登録が完了しました！\n会員番号：" + memberId
+          );
 
-</script>
+          location.href = "home.html";
+
+        } catch (error) {
+
+          console.error("登録エラー:", error);
+
+          showError(
+            "登録に失敗しました。通信環境や入力内容を確認してください。"
+          );
+
+        } finally {
+
+          registering = false;
+
+          registerButton.disabled = false;
+          registerButton.textContent = "登録する";
+
+        }
+
+      });
+
+  </script>
 
 </body>
 </html>

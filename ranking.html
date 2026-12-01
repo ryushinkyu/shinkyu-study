@@ -1,93 +1,374 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - ランキング</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ランキング</title>
-<link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="unified.css">
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-  authDomain: "shinkyu-study.firebaseapp.com",
-  projectId: "shinkyu-study"
-};
+  <style>
+    .ranking-container {
+      max-width: 650px;
+      margin: 30px auto;
+    }
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-</script>
+    .ranking-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
 
+    .ranking-icon {
+      font-size: 46px;
+      margin-bottom: 8px;
+    }
+
+    .ranking-subtitle {
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ranking-item {
+      padding: 17px;
+      background: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .ranking-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ranking-position {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--main-light);
+      color: var(--main-dark);
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .ranking-position.first {
+      background: #fff2cc;
+    }
+
+    .ranking-position.second {
+      background: #edf0f2;
+    }
+
+    .ranking-position.third {
+      background: #f8e6d9;
+    }
+
+    .ranking-user {
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .ranking-rate {
+      color: var(--main-dark);
+      font-size: 21px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .ranking-bar-track {
+      height: 9px;
+      margin-top: 14px;
+      overflow: hidden;
+      background: #e9eff0;
+      border-radius: 20px;
+    }
+
+    .ranking-bar {
+      height: 100%;
+      background: var(--main-color);
+      border-radius: 20px;
+    }
+
+    .ranking-message {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-sub);
+      line-height: 1.8;
+    }
+
+    .ranking-footer {
+      margin-top: 22px;
+    }
+
+    .ranking-footer button {
+      width: 100%;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+  <main class="container ranking-container">
 
-  <div class="card">
-    <h2>ランキング</h2>
-    <div id="ranking"></div>
+    <section class="card">
 
-    <button onclick="location.href='home.html'">戻る</button>
-  </div>
+      <header class="ranking-header">
+        <div class="ranking-icon">🏆</div>
+        <h1>学習ランキング</h1>
+        <p class="ranking-subtitle">
+          クイズの正答率ランキングです。<br>
+          日々の学習成果を確認しましょう。
+        </p>
+      </header>
 
-</div>
+      <div id="ranking" class="ranking-list">
+        <div class="ranking-message">
+          ランキングを読み込んでいます...
+        </div>
+      </div>
 
-<script>
+      <div class="ranking-footer">
+        <button
+          type="button"
+          class="secondary"
+          onclick="location.href='home.html'">
+          ← ホームへ戻る
+        </button>
+      </div>
 
-db.collection("quizResults").get().then(snapshot => {
+    </section>
 
-let users = {};
+  </main>
 
-snapshot.forEach(doc => {
+  <script>
+    // =====================================
+    // Firebase設定
+    // =====================================
 
-let d = doc.data();
+    const firebaseConfig = {
+      apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
+      authDomain: "shinkyu-study.firebaseapp.com",
+      projectId: "shinkyu-study"
+    };
 
-if(!users[d.username]){
-users[d.username] = { total:0, correct:0 };
-}
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
 
-users[d.username].total += d.total;
-users[d.username].correct += d.score;
+    const db = firebase.firestore();
 
-});
+    const rankingElement = document.getElementById("ranking");
 
-let ranking = Object.keys(users).map(name => {
-let u = users[name];
-let rate = Math.round((u.correct/u.total)*100);
-return { name, rate };
-});
+    // =====================================
+    // メッセージ表示
+    // =====================================
 
-ranking.sort((a,b)=> b.rate - a.rate);
+    function showMessage(message) {
 
-let html = "";
+      rankingElement.innerHTML = "";
 
-ranking.forEach((r,i)=>{
+      const div = document.createElement("div");
+      div.className = "ranking-message";
+      div.textContent = message;
 
-let medal = "";
-if(i === 0) medal = "🥇";
-else if(i === 1) medal = "🥈";
-else if(i === 2) medal = "🥉";
+      rankingElement.appendChild(div);
+    }
 
-html += `
-<div class="card">
-<p><strong>${i+1}位 ${medal}</strong></p>
-<p>${r.name}</p>
-<p>正答率：${r.rate}%</p>
-</div>
-`;
+    // =====================================
+    // ランキング取得
+    // =====================================
 
-});
+    async function loadRanking() {
 
-document.getElementById("ranking").innerHTML = html;
+      showMessage("ランキングを読み込んでいます...");
 
-});
+      try {
 
-</script>
+        const snapshot = await db
+          .collection("quizResults")
+          .get();
+
+        const users = {};
+
+        snapshot.forEach(doc => {
+
+          const data = doc.data();
+
+          const username = data.username;
+
+          const total = Number(data.total) || 0;
+          const correct = Number(data.score) || 0;
+
+          if (!username || total <= 0) {
+            return;
+          }
+
+          if (!users[username]) {
+
+            users[username] = {
+              total: 0,
+              correct: 0
+            };
+
+          }
+
+          users[username].total += total;
+          users[username].correct += correct;
+
+        });
+
+        // =====================================
+        // 正答率を計算
+        // =====================================
+
+        const ranking = Object.keys(users).map(name => {
+
+          const user = users[name];
+
+          const rate = Math.round(
+            user.correct / user.total * 100
+          );
+
+          return {
+            name: name,
+            rate: rate,
+            total: user.total,
+            correct: user.correct
+          };
+
+        });
+
+        // 正答率の高い順に並べる
+        ranking.sort((a, b) => {
+
+          if (b.rate !== a.rate) {
+            return b.rate - a.rate;
+          }
+
+          // 正答率が同じなら問題数が多い人を優先
+          return b.total - a.total;
+
+        });
+
+        // =====================================
+        // データがない場合
+        // =====================================
+
+        if (ranking.length === 0) {
+
+          showMessage(
+            "まだランキングデータがありません。\nクイズに挑戦すると、ここに表示されます。"
+          );
+
+          return;
+        }
+
+        // =====================================
+        // ランキング表示
+        // =====================================
+
+        rankingElement.innerHTML = "";
+
+        ranking.forEach((user, index) => {
+
+          const item = document.createElement("div");
+          item.className = "ranking-item";
+
+          const top = document.createElement("div");
+          top.className = "ranking-top";
+
+          const position = document.createElement("div");
+          position.className = "ranking-position";
+
+          let medal = "";
+
+          if (index === 0) {
+            medal = "🥇";
+            position.classList.add("first");
+          } else if (index === 1) {
+            medal = "🥈";
+            position.classList.add("second");
+          } else if (index === 2) {
+            medal = "🥉";
+            position.classList.add("third");
+          }
+
+          position.textContent = medal || `${index + 1}位`;
+
+          const name = document.createElement("div");
+          name.className = "ranking-user";
+          name.textContent = user.name;
+
+          const rate = document.createElement("div");
+          rate.className = "ranking-rate";
+          rate.textContent = `${user.rate}%`;
+
+          top.appendChild(position);
+          top.appendChild(name);
+          top.appendChild(rate);
+
+          const barTrack = document.createElement("div");
+          barTrack.className = "ranking-bar-track";
+
+          const bar = document.createElement("div");
+          bar.className = "ranking-bar";
+          bar.style.width = `${user.rate}%`;
+
+          barTrack.appendChild(bar);
+
+          const detail = document.createElement("p");
+          detail.className = "quiz-note";
+          detail.textContent =
+            `正解数：${user.correct} / ${user.total}問`;
+
+          item.appendChild(top);
+          item.appendChild(barTrack);
+          item.appendChild(detail);
+
+          rankingElement.appendChild(item);
+
+        });
+
+      } catch (error) {
+
+        console.error(
+          "ランキング取得エラー:",
+          error
+        );
+
+        showMessage(
+          "ランキングを読み込めませんでした。通信環境やFirebaseの設定を確認してください。"
+        );
+
+      }
+    }
+
+    // =====================================
+    // 初期表示
+    // =====================================
+
+    loadRanking();
+
+  </script>
 
 </body>
 </html>

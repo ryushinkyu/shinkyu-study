@@ -1,230 +1,349 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - マイページ</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="unified.css">
 
-<title>マイページ</title>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<link rel="stylesheet" href="style.css">
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
+      authDomain: "shinkyu-study.firebaseapp.com",
+      projectId: "shinkyu-study"
+    };
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+  </script>
 
-<script>
+  <style>
+    .mypage-container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-  authDomain: "shinkyu-study.firebaseapp.com",
-  projectId: "shinkyu-study"
-};
+    .mypage-header {
+      text-align: center;
+      padding: 12px 0 22px;
+    }
 
-firebase.initializeApp(firebaseConfig);
+    .mypage-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 22px;
+      background: var(--main-light);
+      font-size: 34px;
+    }
 
-const db = firebase.firestore();
+    .mypage-header h1 {
+      margin: 0 0 7px;
+      font-size: 24px;
+    }
 
-</script>
+    .mypage-header p {
+      margin: 0;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
 
-<style>
+    .section-title {
+      margin: 20px 0 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text-main);
+    }
 
-.profileCard{
-margin-top:15px;
-padding:20px;
-background:#f9f9f9;
-border-radius:12px;
-line-height:2;
-}
+    .profile-card {
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      background: var(--card-background);
+    }
 
-.label{
-font-weight:bold;
-color:#555;
-}
+    .profile-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
 
-.streakBox{
-margin-top:20px;
-padding:15px;
-border-radius:12px;
-background:#fff3e0;
-font-size:20px;
-font-weight:bold;
-text-align:center;
-}
+    .profile-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
 
-</style>
+    .profile-item:first-child {
+      padding-top: 0;
+    }
 
+    .profile-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--main-light);
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .profile-value {
+      display: block;
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .member-number {
+      padding: 17px;
+      border-radius: 14px;
+      background: var(--main-light);
+      text-align: center;
+    }
+
+    .member-number-label {
+      color: var(--main-dark);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .member-number-value {
+      margin-top: 6px;
+      color: var(--main-dark);
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .streak-card {
+      padding: 20px;
+      margin-top: 18px;
+      border: 1px solid #f0dfb8;
+      border-radius: 14px;
+      background: #fff9eb;
+      text-align: center;
+    }
+
+    .streak-icon {
+      font-size: 30px;
+    }
+
+    .streak-title {
+      margin-top: 5px;
+      color: #93651b;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .streak-number {
+      margin-top: 8px;
+      color: #a66b13;
+      font-size: 34px;
+      font-weight: bold;
+    }
+
+    .streak-unit {
+      font-size: 15px;
+    }
+
+    .loading-message,
+    .error-message {
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--background);
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .error-message {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .home-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 24px;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="container mypage-container">
+  <div class="card">
 
-<div class="card">
+    <div class="mypage-header">
+      <div class="mypage-icon">👤</div>
+      <h1>マイページ</h1>
+      <p>登録情報と学習状況を確認できます</p>
+    </div>
 
-<h1>マイページ</h1>
+    <h2 class="section-title">プロフィール</h2>
 
-<div id="profile">
+    <div id="profile">
+      <div class="loading-message">
+        ユーザー情報を読み込んでいます...
+      </div>
+    </div>
 
-<p>
-読み込み中...
-</p>
+    <h2 class="section-title">学習記録</h2>
 
-</div>
+    <div class="streak-card">
+      <div class="streak-icon">🔥</div>
+      <div class="streak-title">連続学習日数</div>
+      <div class="streak-number">
+        <span id="streakNumber">0</span>
+        <span class="streak-unit">日</span>
+      </div>
+    </div>
 
-<button
-style="margin-top:20px;"
-onclick="location.href='home.html'"
->
+    <button
+      type="button"
+      class="home-button"
+      onclick="location.href='home.html'">
+      ホームに戻る
+    </button>
 
-ホーム
-
-</button>
-
-</div>
-
+  </div>
 </div>
 
 <script>
+"use strict";
 
-// ========================================
 // ログイン確認
-// ========================================
-
 const currentUser = localStorage.getItem("currentUser");
 
-if(!currentUser){
-
-location.href = "index.html";
-
+if (!currentUser) {
+  location.href = "index.html";
 }
 
-
-// ========================================
 // 連続学習日数
-// ========================================
-
-let streak = Number(
-localStorage.getItem("studyStreak") || "0"
+const streak = Number(
+  localStorage.getItem("studyStreak") || "0"
 );
 
+document.getElementById("streakNumber").textContent =
+  Number.isFinite(streak) && streak >= 0 ? streak : 0;
 
-// ========================================
-// ユーザー情報取得
-// ========================================
-
-db.collection("users").doc(currentUser).get()
-
-.then(doc => {
-
-if(!doc.exists){
-
-document.getElementById("profile").innerHTML = `
-
-<p>
-
-ユーザー情報が見つかりません
-
-</p>
-
-`;
-
-return;
-
+// HTML表示用の安全処理
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    function(char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    }
+  );
 }
 
-const user = doc.data();
+// ユーザー情報取得
+async function loadProfile() {
+  const profile = document.getElementById("profile");
 
+  try {
+    const doc = await db.collection("users").doc(currentUser).get();
 
-// ========================================
-// 表示
-// ========================================
+    if (!doc.exists) {
+      profile.innerHTML = `
+        <div class="error-message">
+          ユーザー情報が見つかりません。
+        </div>
+      `;
+      return;
+    }
 
-let html = `
+    const user = doc.data();
 
-<div class="profileCard">
+    const fullname = escapeHTML(user.fullname || "未登録");
+    const username = escapeHTML(user.username || currentUser);
+    const grade = escapeHTML(user.grade || "未登録");
+    const memberId = escapeHTML(user.memberId || "未登録");
 
-<p>
+    profile.innerHTML = `
+      <div class="profile-card">
 
-<span class="label">
+        <div class="profile-item">
+          <div class="profile-icon">👤</div>
+          <div class="profile-info">
+            <span class="profile-label">氏名</span>
+            <span class="profile-value">${fullname}</span>
+          </div>
+        </div>
 
-👤 名前：
+        <div class="profile-item">
+          <div class="profile-icon">📛</div>
+          <div class="profile-info">
+            <span class="profile-label">ユーザー名</span>
+            <span class="profile-value">${username}</span>
+          </div>
+        </div>
 
-</span>
+        <div class="profile-item">
+          <div class="profile-icon">🎓</div>
+          <div class="profile-info">
+            <span class="profile-label">学年</span>
+            <span class="profile-value">${grade}</span>
+          </div>
+        </div>
 
-${user.fullname}
+      </div>
 
-</p>
+      <div class="member-number" style="margin-top:14px;">
+        <div class="member-number-label">
+          会員番号
+        </div>
+        <div class="member-number-value">
+          ${memberId}
+        </div>
+      </div>
+    `;
 
-<p>
+  } catch (error) {
+    console.error("プロフィール取得エラー:", error);
 
-<span class="label">
+    profile.innerHTML = `
+      <div class="error-message">
+        データを取得できませんでした。<br>
+        通信環境を確認して、もう一度お試しください。
+      </div>
+    `;
+  }
+}
 
-📛 ユーザー名：
-
-</span>
-
-${user.username}
-
-</p>
-
-<p>
-
-<span class="label">
-
-🎓 学年：
-
-</span>
-
-${user.grade}
-
-</p>
-
-<p>
-
-<span class="label">
-
-🆔 会員番号：
-
-</span>
-
-${user.memberId}
-
-</p>
-
-</div>
-
-<div class="streakBox">
-
-🔥 連続学習日数
-
-<br><br>
-
-${streak} 日
-
-</div>
-
-`;
-
-document.getElementById("profile").innerHTML = html;
-
-})
-
-.catch(error => {
-
-console.error(error);
-
-document.getElementById("profile").innerHTML = `
-
-<p>
-
-データ取得エラー
-
-</p>
-
-`;
-
-});
+loadProfile();
 
 </script>
 

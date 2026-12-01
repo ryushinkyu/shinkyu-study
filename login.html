@@ -1,87 +1,296 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - ログイン</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ログイン</title>
-<link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="unified.css">
 
-<!-- Firebase（compat版） -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-  authDomain: "shinkyu-study.firebaseapp.com",
-  projectId: "shinkyu-study"
-};
+  <style>
+    .login-container {
+      max-width: 460px;
+      margin: 0 auto;
+    }
 
-// ✅ 初期化はここだけ
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-</script>
+    .login-card {
+      padding: 28px 22px;
+    }
 
+    .login-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .login-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--main-light);
+      border-radius: 22px;
+      font-size: 34px;
+    }
+
+    .login-header h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .login-header p {
+      margin: 0;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .input-group input {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 48px;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: white;
+      font-size: 16px;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 65px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 7px;
+      margin: 0;
+      border: none;
+      background: transparent;
+      color: var(--main-color);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .login-message {
+      display: none;
+      padding: 11px;
+      margin: 15px 0;
+      border-radius: 9px;
+      background: var(--danger-light);
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .login-button {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .login-button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .back-button {
+      width: 100%;
+      margin-top: 12px;
+      background: #68777d;
+    }
+
+    .login-footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+  </style>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
+      authDomain: "shinkyu-study.firebaseapp.com",
+      projectId: "shinkyu-study"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+  </script>
 </head>
 
 <body>
 
-<div class="container">
-  <div class="card">
+<div class="container login-container">
+  <div class="card login-card">
 
-    <h2>ログイン</h2>
+    <div class="login-header">
+      <div class="login-icon">🔐</div>
+      <h2>ログイン</h2>
+      <p>登録したユーザー情報を入力してください</p>
+    </div>
 
-    <input type="text" id="username" placeholder="ユーザー名">
-    <input type="password" id="password" placeholder="パスワード">
+    <form id="loginForm">
 
-    <button onclick="login()">ログイン</button>
+      <div class="input-group">
+        <label for="username">ユーザー名</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="ユーザー名を入力"
+          autocomplete="username"
+          required>
+      </div>
 
-    <button style="background:#777;" onclick="location.href='index.html'">戻る</button>
+      <div class="input-group">
+        <label for="password">パスワード</label>
+
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            placeholder="パスワードを入力"
+            autocomplete="current-password"
+            required>
+
+          <button
+            type="button"
+            class="toggle-password"
+            id="togglePassword">
+            表示
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="loginMessage"
+        class="login-message"
+        role="alert">
+      </div>
+
+      <button
+        type="submit"
+        class="login-button"
+        id="loginButton">
+        ログイン
+      </button>
+
+    </form>
+
+    <button
+      type="button"
+      class="back-button"
+      onclick="location.href='index.html'">
+      戻る
+    </button>
+
+    <div class="login-footer">
+      鍼灸Study
+    </div>
 
   </div>
 </div>
 
 <script>
+"use strict";
 
-function login(){
+const loginForm = document.getElementById("loginForm");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+const togglePassword = document.getElementById("togglePassword");
 
-let username = document.getElementById("username").value.trim();
-let password = document.getElementById("password").value;
-
-if(!username || !password){
-alert("入力してください");
-return;
+// エラー表示
+function showMessage(message) {
+  loginMessage.textContent = message;
+  loginMessage.style.display = "block";
 }
 
-db.collection("users").doc(username).get()
-.then(doc => {
-
-if(doc.exists){
-
-let user = doc.data();
-
-if(user.password === password){
-
-localStorage.setItem("currentUser", username);
-location.href = "home.html";
-
-}else{
-alert("パスワード違う");
+// エラー非表示
+function clearMessage() {
+  loginMessage.textContent = "";
+  loginMessage.style.display = "none";
 }
 
-}else{
-alert("ユーザー存在しない");
-}
+// パスワード表示切り替え
+togglePassword.addEventListener("click", function() {
+  const isHidden = passwordInput.type === "password";
 
-})
-.catch(err=>{
-console.error(err);
-alert("通信エラー");
+  passwordInput.type = isHidden ? "text" : "password";
+  togglePassword.textContent = isHidden ? "隠す" : "表示";
 });
 
-}
+// ログイン処理
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
+  clearMessage();
+
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!username || !password) {
+    showMessage("ユーザー名とパスワードを入力してください。");
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginButton.textContent = "ログイン中...";
+
+  try {
+    const doc = await db.collection("users").doc(username).get();
+
+    if (!doc.exists) {
+      showMessage("ユーザーが存在しません。入力内容を確認してください。");
+      return;
+    }
+
+    const user = doc.data();
+
+    if (user.password === password) {
+      localStorage.setItem("currentUser", username);
+      location.href = "home.html";
+      return;
+    }
+
+    showMessage("パスワードが違います。もう一度確認してください。");
+
+  } catch (error) {
+    console.error("ログインエラー:", error);
+    showMessage("通信エラーが発生しました。時間をおいて再度お試しください。");
+
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "ログイン";
+  }
+});
 </script>
 
 </body>

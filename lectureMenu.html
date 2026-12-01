@@ -2,51 +2,159 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>講義選択</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - 講義選択</title>
 
-<link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="unified.css">
+
+  <style>
+    .menu-container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .menu-header {
+      text-align: center;
+      padding: 12px 0 22px;
+    }
+
+    .menu-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      background: var(--main-light);
+      font-size: 32px;
+    }
+
+    .menu-header h2 {
+      margin: 0 0 8px;
+      font-size: 23px;
+    }
+
+    .menu-header p {
+      color: var(--text-sub);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .subject-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 17px;
+      margin: 12px 0;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      background: var(--card-background);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .subject-card:hover {
+      background: var(--main-light);
+      border-color: var(--main-color);
+      transform: translateY(-2px);
+    }
+
+    .subject-card:active {
+      transform: scale(0.98);
+    }
+
+    .subject-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      background: var(--main-light);
+      font-size: 25px;
+    }
+
+    .subject-info {
+      flex: 1;
+    }
+
+    .subject-name {
+      font-size: 16px;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .subject-description {
+      margin-top: 5px;
+      color: var(--text-sub);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .subject-arrow {
+      color: var(--main-color);
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .home-button {
+      width: 100%;
+      margin-top: 20px;
+      background: #68777d;
+    }
+  </style>
 </head>
 
 <body>
+  <div class="container menu-container">
+    <div class="card">
 
-<div class="container">
+      <div class="menu-header">
+        <div class="menu-icon">📖</div>
+        <h2>講義を選択</h2>
+        <p>学習したい科目を選んでください</p>
+      </div>
 
-  <div class="card">
+      <button
+        class="subject-card"
+        type="button"
+        onclick="selectSubject('public')">
 
-    <h2>📖 講義を選択</h2>
+        <span class="subject-icon">🏥</span>
 
-    <button onclick="selectSubject('public')">
-      🏥 衛生学・公衆衛生学
-    </button>
+        <span class="subject-info">
+          <span class="subject-name">
+            衛生学・公衆衛生学
+          </span>
+          <span class="subject-description">
+            健康・疾病予防・地域保健などを学習
+          </span>
+        </span>
 
-    <div style="height:10px;"></div>
+        <span class="subject-arrow">›</span>
+      </button>
 
-    <button
-      style="background:#777;"
-      onclick="location.href='home.html'">
-      ホーム
-    </button>
+      <button
+        class="home-button"
+        type="button"
+        onclick="location.href='home.html'">
+        ホームに戻る
+      </button>
 
+    </div>
   </div>
 
-</div>
-
-<script>
-
-function selectSubject(subject) {
-
-  localStorage.setItem(
-    "lectureSubject",
-    subject
-  );
-
-  location.href = "lecture.html";
-
-}
-
-</script>
-
+  <script>
+    function selectSubject(subject) {
+      localStorage.setItem("lectureSubject", subject);
+      location.href = "lecture.html";
+    }
+  </script>
 </body>
 </html>

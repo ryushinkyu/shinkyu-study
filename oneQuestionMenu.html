@@ -2,120 +2,152 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - 一問一答メニュー</title>
 
-<title>鍼灸Study - 一問一答メニュー</title>
+  <link rel="stylesheet" href="unified.css">
 
-<link rel="stylesheet" href="styli.css">
+  <style>
+    body {
+      padding: 20px 14px;
+      box-sizing: border-box;
+    }
 
-<style>
-body {
-  padding: 10px;
-  background: #f5f5f5;
-  box-sizing: border-box;
-}
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 35px auto;
+    }
 
-.container {
-  width: 100%;
-  max-width: 500px;
-  margin: auto;
-}
+    .menu-card {
+      padding: 28px 22px;
+      text-align: center;
+    }
 
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.1);
-}
+    .page-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
 
-.title {
-  text-align: center;
-  margin-bottom: 20px;
-}
+    .title {
+      margin: 0 0 10px;
+      color: var(--text-main);
+    }
 
-.sub {
-  margin-top: 10px;
-  text-align: center;
-  color: #666;
-  font-size: 14px;
-  line-height: 1.7;
-}
+    .sub {
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 26px;
+    }
 
-button {
-  width: 100%;
-  margin-top: 15px;
-  padding: 14px;
-  font-size: 16px;
-  border: none;
-  border-radius: 10px;
-  background: #2196f3;
-  color: white;
-  cursor: pointer;
-}
+    .subject-button {
+      display: block;
+      width: 100%;
+      padding: 20px 16px;
+      margin-top: 14px;
+      background: var(--main-light);
+      color: var(--main-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
 
-button:active {
-  transform: scale(.98);
-}
+    .subject-button:hover {
+      background: #d8eeee;
+      transform: translateY(-2px);
+    }
 
-.backButton {
-  background: #777;
-}
-</style>
+    .subject-name {
+      display: block;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .subject-description {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .back-button {
+      margin-top: 25px;
+      background: #edf1f2;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .back-button:hover {
+      background: #e1e8ea;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+  <div class="container">
+    <div class="card menu-card">
 
-  <div class="card">
+      <div class="page-icon">🧠</div>
 
-    <h1 class="title">🧠 一問一答</h1>
+      <h1 class="title">一問一答</h1>
 
-    <p class="sub">
-      学習する科目を選択してください
-    </p>
+      <p class="sub">
+        学習する科目を選択してください。<br>
+        問題に答えながら、知識を確認していきましょう。
+      </p>
 
-    <button onclick="startPublicHealth()">
-      🏥 衛生学・公衆衛生学
-    </button>
+      <button
+        type="button"
+        class="subject-button"
+        onclick="startPublicHealth()">
 
-    <button
-      class="backButton"
-      onclick="location.href='home.html'">
-      ホームへ戻る
-    </button>
+        <span class="subject-name">
+          🏥 衛生学・公衆衛生学
+        </span>
 
+        <span class="subject-description">
+          収録されている問題から一問一答に挑戦
+        </span>
+
+      </button>
+
+      <button
+        type="button"
+        class="back-button"
+        onclick="location.href='home.html'">
+
+        ← ホームへ戻る
+
+      </button>
+
+    </div>
   </div>
 
-</div>
+  <script>
+    // 衛生学・公衆衛生学を選択
+    function startPublicHealth() {
 
-<script>
+      // questions.js の科目名と統一
+      localStorage.setItem(
+        "oneQuestionSubject",
+        "衛生学・公衆衛生学"
+      );
 
-// =====================================
-// 公衆衛生学を選択
-// =====================================
+      // 分野指定をリセット
+      localStorage.setItem(
+        "oneQuestionCategory",
+        ""
+      );
 
-function startPublicHealth() {
-
-  // questions.js の科目名と統一
-  localStorage.setItem(
-    "oneQuestionSubject",
-    "衛生学・公衆衛生学"
-  );
-
-  // 分野指定をリセット
-  localStorage.setItem(
-    "oneQuestionCategory",
-    ""
-  );
-
-  // 分野選択画面へ
-  location.href = "oneQuestionCategory.html";
-
-}
-
-</script>
+      // 分野選択画面へ
+      location.href = "oneQuestionCategory.html";
+    }
+  </script>
 
 </body>
 </html>

@@ -1,306 +1,407 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - 復習リスト</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="unified.css">
 
-<title>復習リスト</title>
+  <style>
+    .review-container {
+      max-width: 650px;
+      margin: 30px auto;
+    }
 
-<link rel="stylesheet" href="style.css">
+    .review-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
 
-<style>
+    .review-icon {
+      font-size: 46px;
+      margin-bottom: 8px;
+    }
 
-body{
-background:#f5f5f5;
-padding:10px;
-box-sizing:border-box;
-}
+    .review-subtitle {
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.7;
+    }
 
-.container{
-width:100%;
-max-width:600px;
-margin:auto;
-}
+    .total-box {
+      padding: 20px;
+      margin-bottom: 20px;
+      background: var(--main-light);
+      border-radius: 14px;
+      text-align: center;
+    }
 
-.card{
-background:white;
-padding:20px;
-border-radius:12px;
-box-shadow:0 2px 8px rgba(0,0,0,0.1);
-}
+    .total-number {
+      display: block;
+      margin-top: 5px;
+      color: var(--main-dark);
+      font-size: 30px;
+      font-weight: bold;
+    }
 
-h1{
-text-align:center;
-margin-bottom:20px;
-}
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-.reviewCard{
-margin-top:15px;
-padding:20px;
-background:#ffffff;
-border-radius:14px;
-border-left:6px solid #2196f3;
-box-shadow:0 2px 8px rgba(0,0,0,0.08);
-}
+    .review-card {
+      padding: 19px;
+      background: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--main-color);
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+    }
 
-.subject{
-font-size:14px;
-color:#666;
-margin-bottom:8px;
-}
+    .review-subject {
+      color: var(--text-sub);
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
 
-.chapterTitle{
-font-size:22px;
-font-weight:bold;
-margin-bottom:12px;
-}
+    .review-chapter {
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
 
-.count{
-margin-top:10px;
-font-size:16px;
-color:#444;
-}
+    .review-count {
+      margin: 10px 0;
+      font-size: 14px;
+    }
 
-.empty{
-text-align:center;
-padding:40px;
-font-size:20px;
-color:#666;
-}
+    .review-question-list {
+      margin: 12px 0;
+      padding: 12px 12px 12px 30px;
+      background: var(--background);
+      border-radius: 10px;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.8;
+    }
 
-.startBtn{
-margin-top:15px;
-width:100%;
-padding:14px;
-font-size:16px;
-border:none;
-border-radius:10px;
-background:#2196f3;
-color:white;
-cursor:pointer;
-}
+    .review-question-list li {
+      margin-bottom: 5px;
+    }
 
-.startBtn:active{
-transform:scale(0.98);
-}
+    .start-button {
+      width: 100%;
+      margin-top: 10px;
+    }
 
-.homeBtn{
-margin-top:20px;
-background:#777;
-width:100%;
-padding:14px;
-font-size:16px;
-border:none;
-border-radius:10px;
-color:white;
-cursor:pointer;
-}
+    .empty {
+      padding: 35px 15px;
+      text-align: center;
+      color: var(--text-sub);
+      line-height: 1.9;
+    }
 
-.totalBox{
-margin-bottom:20px;
-padding:15px;
-background:#e3f2fd;
-border-radius:12px;
-text-align:center;
-font-size:18px;
-font-weight:bold;
-color:#0d47a1;
-}
+    .empty-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
 
-</style>
+    .home-button {
+      width: 100%;
+      margin-top: 22px;
+      background: #edf1f2;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
 
+    .home-button:hover {
+      background: #e1e8ea;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+  <main class="container review-container">
 
-<div class="card">
+    <section class="card">
 
-<h1>
+      <header class="review-header">
+        <div class="review-icon">📝</div>
+        <h1>復習リスト</h1>
+        <p class="review-subtitle">
+          間違えた問題を確認して、苦手分野を克服しましょう。
+        </p>
+      </header>
 
-📝 復習リスト
+      <div id="reviewArea">
+        <p>復習データを読み込んでいます...</p>
+      </div>
 
-</h1>
+      <button
+        type="button"
+        class="home-button"
+        onclick="location.href='home.html'">
+        ← ホームへ戻る
+      </button>
 
-<div id="reviewArea"></div>
+    </section>
 
-<button
-class="homeBtn"
-onclick="location.href='home.html'"
->
+  </main>
 
-ホームへ戻る
+  <!-- 問題データ -->
+  <script src="questions.js"></script>
 
-</button>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
 
-</div>
+    const REVIEW_SUBJECT = "衛生学・公衆衛生学";
 
-</div>
+    const reviewArea = document.getElementById("reviewArea");
 
-<script>
+    // =====================================
+    // 間違えた問題番号を取得
+    // =====================================
 
-// ========================================
-// 復習データ取得
-// ========================================
+    function getWrongIndexes(subject, chapter, questionCount) {
 
-let wrongQuestions = JSON.parse(
-localStorage.getItem(
-"wrongQuestions_衛生学・公衆衛生学"
-) || "[]"
-);
+      const storageKey =
+        `wrongQuestions_${subject}_${chapter}`;
 
+      try {
 
-// ========================================
-// 空チェック
-// ========================================
+        const savedData = JSON.parse(
+          localStorage.getItem(storageKey) || "[]"
+        );
 
-if(wrongQuestions.length === 0){
+        if (!Array.isArray(savedData)) {
+          return [];
+        }
 
-document.getElementById(
-"reviewArea"
-).innerHTML = `
+        const validIndexes = [
+          ...new Set(
+            savedData.filter(index =>
+              Number.isInteger(index) &&
+              index >= 0 &&
+              index < questionCount
+            )
+          )
+        ].sort((a, b) => a - b);
 
-<div class="empty">
+        // 不正なデータを整理して保存
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify(validIndexes)
+        );
 
-復習する問題はありません 👍
+        return validIndexes;
 
-</div>
+      } catch (error) {
 
-`;
+        console.error("復習データ取得エラー:", error);
+        return [];
 
-}
+      }
+    }
 
+    // =====================================
+    // 画面表示
+    // =====================================
 
-// ========================================
-// グループ化
-// ========================================
+    function showEmpty(message) {
 
-else{
+      reviewArea.innerHTML = "";
 
-let grouped = {};
+      const empty = document.createElement("div");
+      empty.className = "empty";
 
-wrongQuestions.forEach(q=>{
+      const icon = document.createElement("div");
+      icon.className = "empty-icon";
+      icon.textContent = "🎉";
 
-const chapter =
-q.chapter || "未分類";
+      const text = document.createElement("p");
+      text.textContent = message;
 
-if(!grouped[chapter]){
+      empty.appendChild(icon);
+      empty.appendChild(text);
 
-grouped[chapter] = [];
+      reviewArea.appendChild(empty);
+    }
 
-}
+    // =====================================
+    // 問題データ確認
+    // =====================================
 
-grouped[chapter].push(q);
+    if (
+      typeof allQuiz === "undefined" ||
+      !Array.isArray(allQuiz[REVIEW_SUBJECT])
+    ) {
 
-});
+      showEmpty("問題データを読み込めませんでした。");
 
+      return;
+    }
 
-// ========================================
-// 合計
-// ========================================
+    const subjectQuestions = allQuiz[REVIEW_SUBJECT];
 
-let total =
-wrongQuestions.length;
+    // 登録されている章を取得
+    const chapters = [
+      ...new Set(
+        subjectQuestions
+          .map(question => question.chapter)
+          .filter(Boolean)
+      )
+    ];
 
+    let totalWrongCount = 0;
 
-// ========================================
-// HTML
-// ========================================
+    const reviewData = [];
 
-let html = `
+    // =====================================
+    // 章ごとの復習データを取得
+    // =====================================
 
-<div class="totalBox">
+    chapters.forEach(chapter => {
 
-合計：
-${total}問の復習があります
+      const chapterQuestions = subjectQuestions.filter(
+        question => question.chapter === chapter
+      );
 
-</div>
+      const wrongIndexes = getWrongIndexes(
+        REVIEW_SUBJECT,
+        chapter,
+        chapterQuestions.length
+      );
 
-`;
+      if (wrongIndexes.length === 0) {
+        return;
+      }
 
+      totalWrongCount += wrongIndexes.length;
 
-// ========================================
-// カード生成
-// ========================================
+      reviewData.push({
+        chapter: chapter,
+        questions: chapterQuestions,
+        indexes: wrongIndexes
+      });
 
-for(let chapter in grouped){
+    });
 
-const count =
-grouped[chapter].length;
+    // =====================================
+    // 復習問題がない場合
+    // =====================================
 
-html += `
+    if (totalWrongCount === 0) {
 
-<div class="reviewCard">
+      showEmpty(
+        "復習する問題はありません！\nクイズに挑戦して、苦手な問題を見つけてみましょう。"
+      );
 
-<div class="subject">
+      return;
+    }
 
-🏥 衛生学・公衆衛生学
+    // =====================================
+    // 合計表示
+    // =====================================
 
-</div>
+    reviewArea.innerHTML = "";
 
-<div class="chapterTitle">
+    const totalBox = document.createElement("div");
+    totalBox.className = "total-box";
 
-📚 ${chapter}
+    const totalLabel = document.createElement("span");
+    totalLabel.textContent = "復習が必要な問題";
 
-</div>
+    const totalNumber = document.createElement("span");
+    totalNumber.className = "total-number";
+    totalNumber.textContent = `${totalWrongCount}問`;
 
-<div class="count">
+    totalBox.appendChild(totalLabel);
+    totalBox.appendChild(totalNumber);
 
-間違えた問題：
-<strong>
+    reviewArea.appendChild(totalBox);
 
-${count}問
+    // =====================================
+    // 章ごとのカード表示
+    // =====================================
 
-</strong>
+    const list = document.createElement("div");
+    list.className = "review-list";
 
-</div>
+    reviewData.forEach(data => {
 
-<button
-class="startBtn"
-onclick="startReview('${chapter}')"
->
+      const card = document.createElement("div");
+      card.className = "review-card";
 
-このカテゴリを復習する
+      const subject = document.createElement("div");
+      subject.className = "review-subject";
+      subject.textContent = `🏥 ${REVIEW_SUBJECT}`;
 
-</button>
+      const chapter = document.createElement("div");
+      chapter.className = "review-chapter";
+      chapter.textContent = `📚 ${data.chapter}`;
 
-</div>
+      const count = document.createElement("p");
+      count.className = "review-count";
+      count.textContent =
+        `間違えた問題：${data.indexes.length}問`;
 
-`;
+      const questionList = document.createElement("ol");
+      questionList.className = "review-question-list";
 
-}
+      data.indexes.forEach(index => {
 
-document.getElementById(
-"reviewArea"
-).innerHTML = html;
+        const question = data.questions[index];
 
-}
+        const li = document.createElement("li");
 
+        li.textContent =
+          question.question || `問題${index + 1}`;
 
-// ========================================
-// 復習開始
-// ========================================
+        questionList.appendChild(li);
 
-function startReview(chapter){
+      });
 
-localStorage.setItem(
-"reviewMode",
-"true"
-);
+      const startButton = document.createElement("button");
+      startButton.className = "start-button";
+      startButton.textContent = "この章を復習する";
 
-localStorage.setItem(
-"reviewChapter",
-chapter
-);
+      startButton.addEventListener("click", () => {
 
-location.href =
-"quiz.html";
+        // 選択科目を保存
+        localStorage.setItem(
+          "selectedSubject",
+          REVIEW_SUBJECT
+        );
 
-}
+        // 選択章を保存
+        localStorage.setItem(
+          "selectedChapter",
+          data.chapter
+        );
 
-</script>
+        // クイズ画面へ移動
+        location.href = "quiz.html";
+
+      });
+
+      card.appendChild(subject);
+      card.appendChild(chapter);
+      card.appendChild(count);
+      card.appendChild(questionList);
+      card.appendChild(startButton);
+
+      list.appendChild(card);
+
+    });
+
+    reviewArea.appendChild(list);
+
+  });
+  </script>
 
 </body>
 </html>

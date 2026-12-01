@@ -2,118 +2,178 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍼灸Study - 一問一答の範囲選択</title>
 
-<title>一問一答 - 公衆衛生学</title>
+  <link rel="stylesheet" href="unified.css">
 
-<link rel="stylesheet" href="styli.css">
+  <style>
+    .category-container {
+      max-width: 550px;
+      margin: 0 auto;
+    }
 
-<style>
-body {
-  padding: 10px;
-  background: #f5f5f5;
-  box-sizing: border-box;
-}
+    .category-header {
+      text-align: center;
+      padding: 12px 0 22px;
+    }
 
-.container {
-  width: 100%;
-  max-width: 500px;
-  margin: auto;
-}
+    .category-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 22px;
+      background: var(--main-light);
+      font-size: 34px;
+    }
 
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.1);
-}
+    .category-header h1 {
+      margin: 0 0 8px;
+      font-size: 23px;
+    }
 
-.title {
-  text-align: center;
-  margin-bottom: 15px;
-}
+    .category-header p {
+      margin: 0;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.7;
+    }
 
-.sub {
-  margin-top: 10px;
-  text-align: center;
-  color: #666;
-  font-size: 14px;
-  line-height: 1.7;
-}
+    .range-card {
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      background: var(--card-background);
+    }
 
-button {
-  width: 100%;
-  margin-top: 15px;
-  padding: 14px;
-  font-size: 16px;
-  border: none;
-  border-radius: 10px;
-  background: #2196f3;
-  color: white;
-  cursor: pointer;
-}
+    .range-card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
 
-button:active {
-  transform: scale(.98);
-}
+    .range-card p {
+      margin: 0;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.8;
+    }
 
-.backButton {
-  background: #777;
-}
+    .range-icon {
+      width: 45px;
+      height: 45px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--main-light);
+      font-size: 23px;
+    }
 
-.info {
-  margin-top: 20px;
-  padding: 14px;
-  background: #f3f6fa;
-  border-radius: 10px;
-  line-height: 1.8;
-  font-size: 14px;
-}
-</style>
+    .start-button {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .info-card {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--background);
+      line-height: 1.8;
+      font-size: 13px;
+    }
+
+    .info-title {
+      margin-bottom: 7px;
+      color: var(--main-dark);
+      font-weight: bold;
+    }
+
+    .info-card p {
+      margin: 5px 0;
+      color: var(--text-sub);
+    }
+
+    .back-button {
+      width: 100%;
+      margin-top: 20px;
+      background: #68777d;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
-
+<div class="container category-container">
   <div class="card">
 
-    <h1 class="title">🏥 公衆衛生学</h1>
+    <div class="category-header">
+      <div class="category-icon">🏥</div>
 
-    <p class="sub">
-      学習する問題の範囲を選択してください
-    </p>
+      <h1>衛生学・公衆衛生学</h1>
 
-    <button onclick="startAllQuestions()">
-      📘 全問題から一問一答
-    </button>
+      <p>
+        学習する問題の範囲を選択してください
+      </p>
+    </div>
 
-    <div class="info">
-      <strong>現在の収録内容</strong>
+    <div class="range-card">
+
+      <div class="range-icon">📘</div>
+
+      <h2>全問題から一問一答</h2>
+
+      <p>
+        登録されている問題から出題します。
+        メイン問題に加えて、LEVEL1〜3の問題も学習できます。
+      </p>
+
+      <button
+        type="button"
+        class="start-button"
+        onclick="startAllQuestions()">
+        一問一答を始める
+      </button>
+
+    </div>
+
+    <div class="info-card">
+      <div class="info-title">
+        📚 現在の収録内容
+      </div>
+
       <p>
         questions.js に登録されている
         衛生学・公衆衛生学の問題を使用します。
       </p>
+
       <p>
-        問題を追加すると、一問一答にも反映される仕組みを目指します。
+        今後、問題を追加すると一問一答にも反映されます。
       </p>
     </div>
 
     <button
       type="button"
-      class="backButton"
+      class="back-button"
       onclick="location.href='oneQuestionMenu.html'">
       一問一答メニューに戻る
     </button>
 
   </div>
-
 </div>
 
 <script>
+"use strict";
 
-// 公衆衛生学を選択
+// 公衆衛生学の全問題を選択
 function startAllQuestions() {
 
   // 一問一答で使用する科目名
@@ -130,9 +190,7 @@ function startAllQuestions() {
 
   // 一問一答画面へ
   location.href = "oneQuestion.html";
-
 }
-
 </script>
 
 </body>

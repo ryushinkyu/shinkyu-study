@@ -1,227 +1,528 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>管理画面</title>
-<link rel="stylesheet" href="style.css">
+    <title>鍼灸Study - 管理画面</title>
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="unified.css">
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-  authDomain: "shinkyu-study.firebaseapp.com",
-  projectId: "shinkyu-study"
-};
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-</script>
+    <style>
+        .admin-title {
+            text-align: center;
+            margin-bottom: 8px;
+        }
 
+        .admin-subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .admin-label {
+            color: var(--main-color);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .user-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .user-rank {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .rank-number {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .accuracy {
+            font-size: 17px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .accuracy-bar {
+            height: 9px;
+            background: #e9eeee;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 7px;
+        }
+
+        .accuracy-fill {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            margin-top: 14px;
+        }
+
+        .delete-btn:hover {
+            background: #b83e3e;
+        }
+
+        .home-btn {
+            background: #64777c;
+            margin-top: 20px;
+        }
+
+        .empty-message {
+            background: var(--background);
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            color: var(--text-sub);
+        }
+
+        .loading-message {
+            text-align: center;
+            color: var(--text-sub);
+            padding: 20px;
+        }
+
+        .error-message {
+            background: var(--danger-light);
+            color: var(--danger);
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="container">
 
-  <div class="card">
+    <div class="card">
 
-    <h2>管理画面（管理者専用）</h2>
+        <h1 class="admin-title">⚙️ 管理画面</h1>
 
-    <input type="text" id="search" placeholder="ユーザー検索">
+        <p class="admin-subtitle">
+            管理者専用・ユーザー管理
+        </p>
 
-    <div id="userList"></div>
+        <p class="admin-label">ユーザー検索</p>
 
-    <button onclick="location.href='home.html'">
-      ホームに戻る
-    </button>
+        <div class="search-box">
+            <input
+                type="text"
+                id="search"
+                placeholder="ユーザー名・氏名で検索">
+        </div>
 
-  </div>
+        <div id="userList">
+            <p class="loading-message">ユーザー情報を読み込んでいます...</p>
+        </div>
+
+        <button
+            type="button"
+            class="home-btn"
+            onclick="location.href='home.html'">
+            ← ホームに戻る
+        </button>
+
+    </div>
 
 </div>
 
+
 <script>
 
-// ===== ログイン確認 =====
-const currentUser = localStorage.getItem("currentUser");
+    // =====================================
+    // Firebase設定
+    // =====================================
 
-if(!currentUser){
-location.href = "index.html";
-}
+    const firebaseConfig = {
+        apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
+        authDomain: "shinkyu-study.firebaseapp.com",
+        projectId: "shinkyu-study"
+    };
 
-// ===== 管理者チェック =====
-if(currentUser !== "admin"){
-alert("管理者以外はアクセスできません");
-location.href = "home.html";
-}
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
 
-// ===== ユーザー表示 =====
-function renderUsers(){
+    const db = firebase.firestore();
 
-const listDiv = document.getElementById("userList");
-listDiv.innerHTML = "";
 
-const keyword =
-(document.getElementById("search").value || "").toLowerCase();
+    // =====================================
+    // ログイン確認
+    // =====================================
 
-// ===== users取得 =====
-db.collection("users").get().then(userSnapshot => {
+    const currentUser = localStorage.getItem("currentUser");
 
-let users = [];
+    if (!currentUser) {
 
-userSnapshot.forEach(doc => {
-users.push(doc.data());
-});
+        location.href = "index.html";
 
-// ===== quizResults取得 =====
-db.collection("quizResults").get().then(resultSnapshot => {
+    }
 
-let scores = {};
 
-// ===== 正解数集計 =====
-resultSnapshot.forEach(doc => {
+    // =====================================
+    // 管理者チェック
+    // =====================================
 
-const r = doc.data();
+    if (currentUser !== "admin") {
 
-if(!scores[r.username]){
-scores[r.username] = {
-total:0,
-correct:0
-};
-}
+        alert("管理者以外はアクセスできません");
 
-scores[r.username].total += r.total;
-scores[r.username].correct += r.score;
+        location.href = "home.html";
 
-});
+    }
 
-// ===== 正答率計算 =====
-users = users.map(user => {
 
-let total = 0;
-let correct = 0;
+    // =====================================
+    // 正答率の色
+    // =====================================
 
-if(scores[user.username]){
-total = scores[user.username].total;
-correct = scores[user.username].correct;
-}
+    function getAccuracyColor(rate) {
 
-let rate = total > 0
-? Math.round((correct / total) * 100)
-: 0;
+        if (rate < 60) {
+            return "#dc5555";
+        }
 
-return {
-...user,
-rate
-};
+        if (rate < 80) {
+            return "#e6a23c";
+        }
 
-});
+        return "#2e9b68";
 
-// ===== ランキング順 =====
-users.sort((a,b)=> b.rate - a.rate);
+    }
 
-// ===== 表示 =====
-users.forEach((user,index)=>{
 
-// 検索
-if(keyword){
+    // =====================================
+    // ユーザー表示
+    // =====================================
 
-if(!user.username.toLowerCase().includes(keyword) &&
-   !user.fullname.toLowerCase().includes(keyword)){
-return;
-}
+    async function renderUsers() {
 
-}
+        const listDiv = document.getElementById("userList");
 
-// ===== メダル =====
-let medal = "";
+        listDiv.innerHTML =
+            '<p class="loading-message">ユーザー情報を読み込んでいます...</p>';
 
-if(index === 0) medal = "🥇";
-else if(index === 1) medal = "🥈";
-else if(index === 2) medal = "🥉";
+        const keyword = (
+            document.getElementById("search").value || ""
+        ).toLowerCase();
 
-// ===== 色 =====
-let color = "#4caf50";
+        try {
 
-if(user.rate < 60){
-color = "#f44336";
-}
-else if(user.rate < 80){
-color = "#ff9800";
-}
+            // ユーザー取得
+            const userSnapshot = await db
+                .collection("users")
+                .get();
 
-// ===== カード =====
-const div = document.createElement("div");
-div.className = "card";
+            let users = [];
 
-div.innerHTML = `
+            userSnapshot.forEach(doc => {
 
-<p>
-<strong>${index + 1}位 ${medal}</strong>
-</p>
+                const user = doc.data();
 
-<p>👤 ${user.fullname}</p>
+                users.push({
+                    ...user,
+                    username: user.username || doc.id,
+                    fullname: user.fullname || "氏名未設定"
+                });
 
-<p>📛 ${user.username}</p>
+            });
 
-<p>🎓 ${user.grade || "未設定"}</p>
 
-<p>🆔 ${user.memberId}</p>
+            // クイズ結果取得
+            const resultSnapshot = await db
+                .collection("quizResults")
+                .get();
 
-<p style="color:${color}; font-weight:bold;">
-正答率：${user.rate}%
-</p>
+            const scores = {};
 
-<button onclick="deleteUser('${user.username}')">
-削除
-</button>
 
-`;
+            // 正解数を集計
+            resultSnapshot.forEach(doc => {
 
-listDiv.appendChild(div);
+                const result = doc.data();
 
-});
+                if (!result.username) return;
 
-});
+                if (!scores[result.username]) {
 
-});
+                    scores[result.username] = {
+                        total: 0,
+                        correct: 0
+                    };
 
-}
+                }
 
-// ===== 削除 =====
-function deleteUser(username){
+                scores[result.username].total +=
+                    Number(result.total) || 0;
 
-if(confirm(username + " を削除しますか？")){
+                scores[result.username].correct +=
+                    Number(result.score) || 0;
 
-// users削除
-db.collection("users").doc(username).delete()
-.then(()=>{
+            });
 
-alert("削除しました");
 
-renderUsers();
+            // 正答率を計算
+            users = users.map(user => {
 
-})
-.catch(err=>{
-console.error(err);
-alert("削除失敗");
-});
+                const score = scores[user.username] || {
+                    total: 0,
+                    correct: 0
+                };
 
-}
+                const rate = score.total > 0
+                    ? Math.round(
+                        (score.correct / score.total) * 100
+                    )
+                    : 0;
 
-}
+                return {
+                    ...user,
+                    totalQuestions: score.total,
+                    correctQuestions: score.correct,
+                    rate
+                };
 
-// ===== 検索 =====
-document
-.getElementById("search")
-.addEventListener("input", renderUsers);
+            });
 
-// ===== 初期表示 =====
-renderUsers();
+
+            // 正答率順に並べ替え
+            users.sort((a, b) => b.rate - a.rate);
+
+
+            // 表示を初期化
+            listDiv.innerHTML = "";
+
+
+            // 検索
+            const filteredUsers = users.filter(user => {
+
+                return (
+                    user.username.toLowerCase().includes(keyword) ||
+                    user.fullname.toLowerCase().includes(keyword)
+                );
+
+            });
+
+
+            if (filteredUsers.length === 0) {
+
+                listDiv.innerHTML = `
+                    <div class="empty-message">
+                        該当するユーザーがいません。
+                    </div>
+                `;
+
+                return;
+
+            }
+
+
+            // ユーザーカード表示
+            filteredUsers.forEach((user, index) => {
+
+                const medal =
+                    index === 0 ? "🥇" :
+                    index === 1 ? "🥈" :
+                    index === 2 ? "🥉" : "👤";
+
+                const color = getAccuracyColor(user.rate);
+
+                const div = document.createElement("div");
+
+                div.className = "user-card";
+
+
+                // 表示内容
+                div.innerHTML = `
+
+                    <div class="user-rank">
+
+                        <span class="rank-number">
+                            ${index + 1}位
+                        </span>
+
+                        <span>${medal}</span>
+
+                    </div>
+
+                    <div class="user-info">
+
+                        <p>👤 氏名：${escapeHTML(user.fullname)}</p>
+
+                        <p>📛 ユーザー名：${escapeHTML(user.username)}</p>
+
+                        <p>🎓 学年：${escapeHTML(user.grade || "未設定")}</p>
+
+                        <p>🆔 会員番号：${escapeHTML(user.memberId || "未設定")}</p>
+
+                        <p>📝 解答数：${user.totalQuestions}問</p>
+
+                        <p>⭕ 正解数：${user.correctQuestions}問</p>
+
+                    </div>
+
+                    <div class="accuracy" style="color:${color};">
+                        正答率：${user.rate}%
+                    </div>
+
+                    <div class="accuracy-bar">
+                        <div
+                            class="accuracy-fill"
+                            style="width:${user.rate}%; background:${color};">
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="delete-btn">
+                        ユーザーを削除
+                    </button>
+
+                `;
+
+
+                // 削除ボタン
+                div.querySelector(".delete-btn")
+                    .addEventListener("click", () => {
+
+                        deleteUser(user.username);
+
+                    });
+
+
+                listDiv.appendChild(div);
+
+            });
+
+        } catch (error) {
+
+            console.error("ユーザー取得エラー:", error);
+
+            listDiv.innerHTML = `
+                <div class="error-message">
+                    ユーザー情報を取得できませんでした。<br>
+                    Firebaseの設定やアクセス権限を確認してください。
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    // =====================================
+    // HTML表示用の文字変換
+    // =====================================
+
+    function escapeHTML(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    // =====================================
+    // ユーザー削除
+    // =====================================
+
+    async function deleteUser(username) {
+
+        if (currentUser !== "admin") {
+
+            alert("管理者権限がありません");
+
+            return;
+
+        }
+
+        const confirmed = confirm(
+            username + " を削除しますか？"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            await db
+                .collection("users")
+                .doc(username)
+                .delete();
+
+            alert("ユーザーを削除しました");
+
+            renderUsers();
+
+        } catch (error) {
+
+            console.error("削除エラー:", error);
+
+            alert("削除に失敗しました");
+
+        }
+
+    }
+
+
+    // =====================================
+    // 検索
+    // =====================================
+
+    document
+        .getElementById("search")
+        .addEventListener("input", renderUsers);
+
+
+    // =====================================
+    // 初期表示
+    // =====================================
+
+    if (currentUser === "admin") {
+
+        renderUsers();
+
+    }
 
 </script>
 
