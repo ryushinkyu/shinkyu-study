@@ -8,342 +8,1589 @@
 
   <link rel="stylesheet" href="unified.css">
 
-  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
-      authDomain: "shinkyu-study.firebaseapp.com",
-      projectId: "shinkyu-study"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-  </script>
+  <script src="questions.js"></script>
 
   <style>
     .mypage-container {
-      max-width: 600px;
-      margin: 0 auto;
+      max-width: 900px;
+      margin: 25px auto;
     }
 
-    .mypage-header {
+    .page-header {
       text-align: center;
-      padding: 12px 0 22px;
+      margin-bottom: 25px;
     }
 
-    .mypage-icon {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 22px;
-      background: var(--main-light);
-      font-size: 34px;
+    .page-header .icon {
+      font-size: 42px;
     }
 
-    .mypage-header h1 {
-      margin: 0 0 7px;
-      font-size: 24px;
-    }
-
-    .mypage-header p {
-      margin: 0;
-      color: var(--text-sub);
-      font-size: 13px;
+    .section-card {
+      margin-bottom: 20px;
+      padding: 20px;
+      background: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
     }
 
     .section-title {
-      margin: 20px 0 12px;
-      font-size: 16px;
+      margin: 0 0 16px;
+      font-size: 18px;
       font-weight: bold;
-      color: var(--text-main);
     }
 
-    .profile-card {
-      padding: 18px;
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      background: var(--card-background);
+    .profile-name {
+      font-size: 21px;
+      font-weight: bold;
+      margin-bottom: 12px;
     }
 
-    .profile-item {
+    .profile-row {
       display: flex;
-      align-items: flex-start;
+      justify-content: space-between;
       gap: 12px;
-      padding: 14px 0;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+    }
+
+    .sub-text {
+      color: var(--text-sub);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 15px 8px;
+      background: var(--background);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      text-align: center;
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 27px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .green {
+      color: var(--success);
+    }
+
+    .red {
+      color: var(--danger);
+    }
+
+    .blue {
+      color: var(--main-dark);
+    }
+
+    .subject-row {
+      margin-bottom: 18px;
+    }
+
+    .subject-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .subject-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 14px;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      background: var(--background);
+      border-radius: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 20px;
+      transition: width 0.3s;
+    }
+
+    .goal-number {
+      font-size: 29px;
+      font-weight: bold;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .goal-input-area {
+      display: flex;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .goal-input-area input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .goal-input-area button {
+      width: auto;
+      margin: 0;
+      padding: 10px 16px;
+    }
+
+    .goal-note {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12px;
+      margin-top: 9px;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .calendar-header button {
+      width: auto;
+      margin: 0;
+      padding: 7px 13px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .calendar-weekday {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12px;
+      padding: 5px 0;
+    }
+
+    .calendar-day {
+      min-height: 48px;
+      padding: 5px 2px;
+      background: var(--background);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .calendar-day.today {
+      border: 2px solid var(--main-color);
+    }
+
+    .calendar-day.studied {
+      background: var(--success-light);
+      border-color: var(--success);
+    }
+
+    .calendar-day.empty-day {
+      background: transparent;
+      border: none;
+    }
+
+    .calendar-mark {
+      display: block;
+      color: var(--success);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .calendar-legend {
+      margin-top: 12px;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .trend-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 7px;
+      height: 170px;
+      padding: 12px 5px 0;
       border-bottom: 1px solid var(--border-color);
     }
 
-    .profile-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .profile-item:first-child {
-      padding-top: 0;
-    }
-
-    .profile-icon {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--main-light);
-      border-radius: 10px;
-      font-size: 18px;
-    }
-
-    .profile-info {
+    .trend-item {
       flex: 1;
       min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
     }
 
-    .profile-label {
-      display: block;
-      margin-bottom: 4px;
+    .trend-value {
+      font-size: 11px;
       color: var(--text-sub);
-      font-size: 12px;
+      margin-bottom: 5px;
     }
 
-    .profile-value {
-      display: block;
-      color: var(--text-main);
-      font-size: 15px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
+    .trend-bar-area {
+      width: 100%;
+      height: 110px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
     }
 
-    .member-number {
-      padding: 17px;
-      border-radius: 14px;
-      background: var(--main-light);
-      text-align: center;
+    .trend-bar {
+      width: min(70%, 32px);
+      min-height: 2px;
+      background: var(--main-color);
+      border-radius: 5px 5px 0 0;
     }
 
-    .member-number-label {
-      color: var(--main-dark);
-      font-size: 12px;
-      font-weight: bold;
+    .trend-date {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-sub);
     }
 
-    .member-number-value {
-      margin-top: 6px;
-      color: var(--main-dark);
-      font-size: 27px;
-      font-weight: bold;
-      letter-spacing: 2px;
+    .history-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-color);
     }
 
-    .streak-card {
-      padding: 20px;
-      margin-top: 18px;
-      border: 1px solid #f0dfb8;
-      border-radius: 14px;
-      background: #fff9eb;
-      text-align: center;
+    .history-item:last-child {
+      border-bottom: none;
     }
 
-    .streak-icon {
-      font-size: 30px;
-    }
-
-    .streak-title {
-      margin-top: 5px;
-      color: #93651b;
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
       font-size: 14px;
+    }
+
+    .history-result {
       font-weight: bold;
     }
 
-    .streak-number {
-      margin-top: 8px;
-      color: #a66b13;
-      font-size: 34px;
-      font-weight: bold;
+    .review-summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
-    .streak-unit {
-      font-size: 15px;
-    }
-
-    .loading-message,
-    .error-message {
-      padding: 20px;
-      border-radius: 12px;
+    .review-summary > div {
+      padding: 15px;
       background: var(--background);
-      color: var(--text-sub);
+      border-radius: 10px;
       text-align: center;
+    }
+
+    .loading,
+    .empty-message {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-sub);
       line-height: 1.7;
     }
 
     .error-message {
-      background: var(--danger-light);
+      padding: 13px;
       color: var(--danger);
+      background: var(--danger-light);
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
     }
 
     .home-button {
       width: 100%;
-      min-height: 48px;
-      margin-top: 24px;
+      margin-top: 15px;
+      background: #777;
+    }
+
+    @media (max-width: 600px) {
+      .mypage-container {
+        margin: 12px auto;
+      }
+
+      .section-card {
+        padding: 15px;
+      }
+
+      .stat-number {
+        font-size: 23px;
+      }
+
+      .calendar-day {
+        min-height: 42px;
+        font-size: 12px;
+      }
+
+      .goal-input-area {
+        flex-direction: column;
+      }
+
+      .goal-input-area button {
+        width: 100%;
+      }
     }
   </style>
 </head>
 
 <body>
 
-<div class="container mypage-container">
-  <div class="card">
+<main class="container mypage-container">
 
-    <div class="mypage-header">
-      <div class="mypage-icon">👤</div>
-      <h1>マイページ</h1>
-      <p>登録情報と学習状況を確認できます</p>
-    </div>
+  <header class="page-header">
+    <div class="icon">👤</div>
+    <h1>マイページ</h1>
+    <p class="sub-text">あなたの学習状況を確認しましょう</p>
+  </header>
 
-    <h2 class="section-title">プロフィール</h2>
+  <!-- ユーザー情報 -->
+  <section class="section-card">
+    <h2 class="section-title">👤 ユーザー情報</h2>
+    <div id="userInfo" class="loading">読み込み中...</div>
+  </section>
 
-    <div id="profile">
-      <div class="loading-message">
-        ユーザー情報を読み込んでいます...
-      </div>
-    </div>
+  <!-- 全体の学習状況 -->
+  <section class="section-card">
+    <h2 class="section-title">📊 全体の学習状況</h2>
+    <div id="overallStats" class="loading">読み込み中...</div>
+  </section>
 
-    <h2 class="section-title">学習記録</h2>
+  <!-- 科目別正解率 -->
+  <section class="section-card">
+    <h2 class="section-title">📚 科目別正解率</h2>
+    <div id="subjectAccuracy" class="loading">読み込み中...</div>
+  </section>
 
-    <div class="streak-card">
-      <div class="streak-icon">🔥</div>
-      <div class="streak-title">連続学習日数</div>
-      <div class="streak-number">
-        <span id="streakNumber">0</span>
-        <span class="streak-unit">日</span>
-      </div>
-    </div>
+  <!-- 国家試験対策 -->
+  <section class="section-card">
+    <h2 class="section-title">🎓 国家試験対策の進捗</h2>
+    <div id="examProgress" class="loading">読み込み中...</div>
+  </section>
 
-    <button
-      type="button"
-      class="home-button"
-      onclick="location.href='home.html'">
-      ホームに戻る
+  <!-- 復習リスト -->
+  <section class="section-card">
+    <h2 class="section-title">🔁 復習リストの克服状況</h2>
+    <div id="reviewProgress" class="loading">読み込み中...</div>
+    <button type="button" onclick="location.href='review.html'">
+      復習リストを開く
     </button>
+  </section>
 
-  </div>
-</div>
+  <!-- 今週の目標 -->
+  <section class="section-card">
+    <h2 class="section-title">🎯 今週の学習目標</h2>
+    <div id="weeklyGoal" class="loading">読み込み中...</div>
+
+    <div class="goal-input-area">
+      <input
+        type="number"
+        id="goalInput"
+        min="1"
+        max="10000"
+        placeholder="目標問題数を入力">
+      <button type="button" onclick="saveWeeklyGoal()">
+        目標を保存
+      </button>
+    </div>
+
+    <p class="goal-note">
+      週の区切りは月曜日から日曜日です。
+    </p>
+  </section>
+
+  <!-- 正解率の推移 -->
+  <section class="section-card">
+    <h2 class="section-title">📈 正解率の推移</h2>
+    <div id="accuracyTrend" class="loading">読み込み中...</div>
+  </section>
+
+  <!-- 学習カレンダー -->
+  <section class="section-card">
+    <h2 class="section-title">📅 学習カレンダー</h2>
+
+    <div class="calendar-header">
+      <button type="button" onclick="changeCalendarMonth(-1)">‹</button>
+      <strong id="calendarTitle"></strong>
+      <button type="button" onclick="changeCalendarMonth(1)">›</button>
+    </div>
+
+    <div id="calendar" class="calendar-grid"></div>
+
+    <p class="calendar-legend">
+      <span style="color:var(--success);">●</span>
+      学習した日
+    </p>
+  </section>
+
+  <!-- 学習履歴 -->
+  <section class="section-card">
+    <h2 class="section-title">🕒 学習履歴</h2>
+    <div id="history" class="loading">読み込み中...</div>
+  </section>
+
+  <button
+    type="button"
+    class="home-button"
+    onclick="location.href='home.html'">
+    ← ホームへ戻る
+  </button>
+
+</main>
 
 <script>
-"use strict";
 
-// ログイン確認
+// =====================================
+// Firebase設定
+// =====================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
+  authDomain: "shinkyu-study.firebaseapp.com",
+  projectId: "shinkyu-study"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.firestore();
+
+
+// =====================================
+// ログイン情報
+// =====================================
+
 const currentUser = localStorage.getItem("currentUser");
 
-if (!currentUser) {
-  location.href = "index.html";
+let userData = {};
+let answerHistory = [];
+let questionProgress = [];
+let wrongQuestions = [];
+
+let calendarDate = new Date();
+let weeklyGoalTarget = 0;
+
+
+// =====================================
+// 日付処理
+// =====================================
+
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+
+  return `${y}-${m}-${d}`;
 }
 
-// 連続学習日数
-const streak = Number(
-  localStorage.getItem("studyStreak") || "0"
-);
+function getMonday(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
 
-document.getElementById("streakNumber").textContent =
-  Number.isFinite(streak) && streak >= 0 ? streak : 0;
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
 
-// HTML表示用の安全処理
-function escapeHTML(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    function(char) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[char];
+  d.setDate(d.getDate() + diff);
+
+  return d;
+}
+
+function getTimestampDate(value) {
+  if (!value) return null;
+
+  if (value.toDate) {
+    return value.toDate();
+  }
+
+  if (value instanceof Date) {
+    return value;
+  }
+
+  const d = new Date(value);
+
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function getAnswerDate(item) {
+  const d = getTimestampDate(item.answeredAt);
+
+  if (d) return d;
+
+  if (item.date) {
+    const parsed = new Date(item.date);
+
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed;
     }
-  );
+  }
+
+  return null;
 }
 
-// ユーザー情報取得
-async function loadProfile() {
-  const profile = document.getElementById("profile");
+
+// =====================================
+// 問題ID生成
+// クイズ側と同じID方式
+// =====================================
+
+function createQuestionDocumentId(q, subject, chapter) {
+
+  const source =
+    `${subject}|${chapter}|${q.question || ""}`;
+
+  let hash = 2166136261;
+
+  for (let i = 0; i < source.length; i++) {
+    hash ^= source.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return "q_" + (hash >>> 0).toString(16);
+}
+
+
+// =====================================
+// 問題総数取得
+// questions.jsの元問題を使用
+// =====================================
+
+function getQuestionBank() {
+
+  const bank = [];
+
+  if (typeof allQuiz === "undefined" || !allQuiz) {
+    return bank;
+  }
+
+  Object.keys(allQuiz).forEach(subject => {
+
+    const questions = allQuiz[subject] || [];
+
+    questions.forEach(q => {
+
+      const chapter = q.chapter || "未分類";
+
+      bank.push({
+        id: createQuestionDocumentId(q, subject, chapter),
+        subject: subject,
+        chapter: chapter,
+        question: q.question || ""
+      });
+
+    });
+
+  });
+
+  return bank;
+}
+
+
+// =====================================
+// ログイン確認
+// =====================================
+
+async function loadMyPage() {
+
+  if (!currentUser) {
+
+    document.getElementById("userInfo").textContent =
+      "ログインしてください。";
+
+    setTimeout(() => {
+      location.href = "login.html";
+    }, 1500);
+
+    return;
+  }
 
   try {
-    const doc = await db.collection("users").doc(currentUser).get();
 
-    if (!doc.exists) {
-      profile.innerHTML = `
-        <div class="error-message">
-          ユーザー情報が見つかりません。
-        </div>
-      `;
+    const userRef = db
+      .collection("users")
+      .doc(currentUser);
+
+    // =====================================
+    // ユーザー情報
+    // =====================================
+
+    const userDoc = await userRef.get();
+
+    if (userDoc.exists) {
+      userData = userDoc.data() || {};
+    }
+
+    renderUserInfo();
+
+
+    // =====================================
+    // 学習データ取得
+    // =====================================
+
+    const [historySnap, progressSnap, wrongSnap] =
+      await Promise.all([
+
+        userRef.collection("answerHistory").get(),
+
+        userRef.collection("questionProgress").get(),
+
+        userRef.collection("wrongQuestions").get()
+
+      ]);
+
+
+    answerHistory = [];
+
+    historySnap.forEach(doc => {
+      answerHistory.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+
+    questionProgress = [];
+
+    progressSnap.forEach(doc => {
+      questionProgress.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+
+    wrongQuestions = [];
+
+    wrongSnap.forEach(doc => {
+      wrongQuestions.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+
+
+    // =====================================
+    // 日付順に並べる
+    // =====================================
+
+    answerHistory.sort((a, b) => {
+
+      const da = getAnswerDate(a);
+      const dbDate = getAnswerDate(b);
+
+      return (dbDate?.getTime() || 0) -
+             (da?.getTime() || 0);
+
+    });
+
+
+    // =====================================
+    // 各画面描画
+    // =====================================
+
+    renderOverallStats();
+    renderSubjectAccuracy();
+    renderExamProgress();
+    renderReviewProgress();
+    await loadWeeklyGoal();
+    renderAccuracyTrend();
+    renderCalendar();
+    renderHistory();
+
+  } catch (error) {
+
+    console.error("マイページ読み込みエラー:", error);
+
+    document.getElementById("overallStats").innerHTML =
+      '<div class="error-message">学習データを取得できませんでした。Firebaseの設定やアクセス権限を確認してください。</div>';
+
+    document.getElementById("subjectAccuracy").textContent =
+      "データを取得できませんでした。";
+
+    document.getElementById("examProgress").textContent =
+      "データを取得できませんでした。";
+
+    document.getElementById("reviewProgress").textContent =
+      "データを取得できませんでした。";
+
+    document.getElementById("weeklyGoal").textContent =
+      "データを取得できませんでした。";
+
+    document.getElementById("accuracyTrend").textContent =
+      "データを取得できませんでした。";
+
+    document.getElementById("calendar").textContent =
+      "データを取得できませんでした。";
+
+    document.getElementById("history").textContent =
+      "データを取得できませんでした。";
+
+  }
+
+}
+
+
+// =====================================
+// ユーザー情報
+// =====================================
+
+function renderUserInfo() {
+
+  const localUsers = JSON.parse(
+    localStorage.getItem("users") || "{}"
+  );
+
+  const localUser = localUsers[currentUser] || {};
+
+  const name =
+    userData.fullname ||
+    userData.name ||
+    localUser.fullname ||
+    "未登録";
+
+  const memberId =
+    userData.memberId ||
+    localUser.memberId ||
+    "未登録";
+
+  const username =
+    userData.username ||
+    currentUser;
+
+  const area = document.getElementById("userInfo");
+
+  area.innerHTML = "";
+
+  const nameElement = document.createElement("div");
+  nameElement.className = "profile-name";
+  nameElement.textContent = `👋 ${name} さん`;
+
+  area.appendChild(nameElement);
+
+  const rows = [
+    ["会員番号", memberId],
+    ["ユーザー名", username]
+  ];
+
+  rows.forEach(row => {
+
+    const div = document.createElement("div");
+    div.className = "profile-row";
+
+    const label = document.createElement("span");
+    label.className = "sub-text";
+    label.textContent = row[0];
+
+    const value = document.createElement("strong");
+    value.textContent = row[1];
+
+    div.appendChild(label);
+    div.appendChild(value);
+
+    area.appendChild(div);
+
+  });
+
+}
+
+
+// =====================================
+// 全体の学習状況
+// =====================================
+
+function renderOverallStats() {
+
+  const bank = getQuestionBank();
+
+  const total = bank.length;
+
+  const progressMap = new Map();
+
+  questionProgress.forEach(item => {
+    progressMap.set(item.id, item);
+  });
+
+  let answered = 0;
+  let learned = 0;
+
+  progressMap.forEach(item => {
+
+    const attempts = Number(item.attempts) || 0;
+
+    if (attempts > 0) {
+      answered++;
+    }
+
+    if (item.everCorrect === true) {
+      learned++;
+    }
+
+  });
+
+  const incorrect = Math.max(0, answered - learned);
+
+  const unanswered = Math.max(0, total - answered);
+
+  const area = document.getElementById("overallStats");
+
+  area.innerHTML = `
+    <div class="stats-grid">
+
+      <div class="stat-box">
+        <span class="stat-number green">${learned}</span>
+        <span class="stat-label">習得済み</span>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-number red">${incorrect}</span>
+        <span class="stat-label">未習得</span>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-number blue">${unanswered}</span>
+        <span class="stat-label">未回答</span>
+      </div>
+
+    </div>
+
+    <p class="goal-note">
+      登録問題数：${total}問
+    </p>
+  `;
+
+}
+
+
+// =====================================
+// 科目別正解率
+// 回答履歴の正誤イベントから計算
+// =====================================
+
+function renderSubjectAccuracy() {
+
+  const grouped = {};
+
+  answerHistory.forEach(item => {
+
+    const subject = item.subject || "未分類";
+
+    if (!grouped[subject]) {
+      grouped[subject] = {
+        correct: 0,
+        total: 0
+      };
+    }
+
+    grouped[subject].total++;
+
+    if (item.isCorrect === true) {
+      grouped[subject].correct++;
+    }
+
+  });
+
+  const area = document.getElementById("subjectAccuracy");
+
+  area.innerHTML = "";
+
+  const subjects = Object.keys(grouped).sort();
+
+  if (subjects.length === 0) {
+
+    area.innerHTML =
+      '<div class="empty-message">まだ回答履歴がありません。</div>';
+
+    return;
+  }
+
+  subjects.forEach(subject => {
+
+    const data = grouped[subject];
+
+    const rate = data.total > 0
+      ? Math.round(data.correct / data.total * 100)
+      : 0;
+
+    const row = document.createElement("div");
+    row.className = "subject-row";
+
+    const info = document.createElement("div");
+    info.className = "subject-info";
+
+    const name = document.createElement("strong");
+    name.textContent = subject;
+
+    const result = document.createElement("span");
+    result.textContent =
+      `${rate}%（${data.correct}/${data.total}）`;
+
+    info.appendChild(name);
+    info.appendChild(result);
+
+    const track = document.createElement("div");
+    track.className = "progress-track";
+
+    const fill = document.createElement("div");
+    fill.className = "progress-fill";
+    fill.style.width = `${rate}%`;
+
+    track.appendChild(fill);
+
+    row.appendChild(info);
+    row.appendChild(track);
+
+    area.appendChild(row);
+
+  });
+
+}
+
+
+// =====================================
+// 国家試験対策の進捗
+// 元問題に一度でも正解したものだけ習得済み
+// =====================================
+
+function renderExamProgress() {
+
+  const bank = getQuestionBank();
+
+  const total = bank.length;
+
+  const learnedIds = new Set();
+
+  questionProgress.forEach(item => {
+
+    if (item.everCorrect === true) {
+      learnedIds.add(item.id);
+    }
+
+  });
+
+  const learned = bank.filter(q =>
+    learnedIds.has(q.id)
+  ).length;
+
+  const rate = total > 0
+    ? Math.round(learned / total * 100)
+    : 0;
+
+  const remaining = Math.max(0, total - learned);
+
+  document.getElementById("examProgress").innerHTML = `
+
+    <div class="goal-number">
+      ${rate}%
+    </div>
+
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        style="width:${rate}%">
+      </div>
+    </div>
+
+    <div class="profile-row">
+      <span class="sub-text">習得済み</span>
+      <strong class="green">${learned}問</strong>
+    </div>
+
+    <div class="profile-row">
+      <span class="sub-text">残りの問題</span>
+      <strong>${remaining}問</strong>
+    </div>
+
+    <p class="goal-note">
+      元の問題に一度でも正解した場合に習得済みとなります。
+      類似問題の回答は習得数に含みません。
+    </p>
+
+  `;
+
+}
+
+
+// =====================================
+// 復習リストの克服状況
+// =====================================
+
+function renderReviewProgress() {
+
+  const total = wrongQuestions.length;
+
+  const overcome = wrongQuestions.filter(item =>
+    item.isWrong === false
+  ).length;
+
+  const active = wrongQuestions.filter(item =>
+    item.isWrong !== false
+  ).length;
+
+  const rate = total > 0
+    ? Math.round(overcome / total * 100)
+    : 0;
+
+  document.getElementById("reviewProgress").innerHTML = `
+
+    <div class="review-summary">
+
+      <div>
+        <span class="stat-number green">${overcome}</span>
+        <span class="stat-label">克服した問題</span>
+      </div>
+
+      <div>
+        <span class="stat-number red">${active}</span>
+        <span class="stat-label">復習が必要な問題</span>
+      </div>
+
+    </div>
+
+    <p style="margin-top:15px;font-weight:bold;">
+      克服率：${rate}%
+    </p>
+
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        style="width:${rate}%">
+      </div>
+    </div>
+
+  `;
+
+}
+
+
+// =====================================
+// 今週の目標取得
+// =====================================
+
+async function loadWeeklyGoal() {
+
+  const monday = getMonday(new Date());
+
+  const key = dateKey(monday);
+
+  const goalRef = db
+    .collection("users")
+    .doc(currentUser)
+    .collection("weeklyGoals")
+    .doc(key);
+
+  const doc = await goalRef.get();
+
+  weeklyGoalTarget = doc.exists
+    ? Number(doc.data().target) || 0
+    : 0;
+
+  document.getElementById("goalInput").value =
+    weeklyGoalTarget || "";
+
+  renderWeeklyGoal();
+
+}
+
+
+// =====================================
+// 今週の目標表示
+// =====================================
+
+function renderWeeklyGoal() {
+
+  const monday = getMonday(new Date());
+
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+  sunday.setHours(23, 59, 59, 999);
+
+  const actual = answerHistory.filter(item => {
+
+    const d = getAnswerDate(item);
+
+    return d && d >= monday && d <= sunday;
+
+  }).length;
+
+  const rate = weeklyGoalTarget > 0
+    ? Math.min(100, Math.round(actual / weeklyGoalTarget * 100))
+    : 0;
+
+  document.getElementById("weeklyGoal").innerHTML = `
+
+    <div class="goal-number">
+      ${actual} / ${weeklyGoalTarget || "未設定"}問
+    </div>
+
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        style="width:${rate}%">
+      </div>
+    </div>
+
+    <p class="goal-note">
+      ${weeklyGoalTarget > 0
+        ? `目標達成率：${rate}%`
+        : "今週の目標を設定してください。"}
+    </p>
+
+  `;
+
+}
+
+
+// =====================================
+// 今週の目標保存
+// =====================================
+
+async function saveWeeklyGoal() {
+
+  const input = document.getElementById("goalInput");
+
+  const target = Number(input.value);
+
+  if (!Number.isInteger(target) || target < 1 || target > 10000) {
+
+    alert("1〜10000の整数を入力してください。");
+
+    return;
+  }
+
+  try {
+
+    const monday = getMonday(new Date());
+
+    const key = dateKey(monday);
+
+    await db
+      .collection("users")
+      .doc(currentUser)
+      .collection("weeklyGoals")
+      .doc(key)
+      .set({
+
+        target: target,
+
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+
+      }, { merge: true });
+
+    weeklyGoalTarget = target;
+
+    renderWeeklyGoal();
+
+    alert("今週の目標を保存しました！");
+
+  } catch (error) {
+
+    console.error("目標保存エラー:", error);
+
+    alert("目標を保存できませんでした。");
+
+  }
+
+}
+
+
+// =====================================
+// 正解率の推移
+// 直近7日間
+// =====================================
+
+function renderAccuracyTrend() {
+
+  const area = document.getElementById("accuracyTrend");
+
+  area.innerHTML = "";
+
+  const today = new Date();
+
+  const days = [];
+
+  for (let i = 6; i >= 0; i--) {
+
+    const d = new Date(today);
+
+    d.setDate(today.getDate() - i);
+
+    const key = dateKey(d);
+
+    const records = answerHistory.filter(item => {
+
+      const answerDate = getAnswerDate(item);
+
+      return answerDate && dateKey(answerDate) === key;
+
+    });
+
+    const total = records.length;
+
+    const correct = records.filter(item =>
+      item.isCorrect === true
+    ).length;
+
+    const rate = total > 0
+      ? Math.round(correct / total * 100)
+      : 0;
+
+    days.push({
+      date: d,
+      total,
+      rate
+    });
+
+  }
+
+  if (days.every(d => d.total === 0)) {
+
+    area.innerHTML =
+      '<div class="empty-message">まだ推移を表示できる回答履歴がありません。</div>';
+
+    return;
+  }
+
+  const chart = document.createElement("div");
+  chart.className = "trend-chart";
+
+  days.forEach(day => {
+
+    const item = document.createElement("div");
+    item.className = "trend-item";
+
+    const value = createElement(
+      "div",
+      "trend-value",
+      day.total > 0 ? `${day.rate}%` : "-"
+    );
+
+    const barArea = document.createElement("div");
+    barArea.className = "trend-bar-area";
+
+    const bar = document.createElement("div");
+    bar.className = "trend-bar";
+
+    bar.style.height =
+      `${day.total > 0 ? Math.max(3, day.rate) : 2}%`;
+
+    barArea.appendChild(bar);
+
+    const date = createElement(
+      "div",
+      "trend-date",
+      `${day.date.getMonth() + 1}/${day.date.getDate()}`
+    );
+
+    item.appendChild(value);
+    item.appendChild(barArea);
+    item.appendChild(date);
+
+    chart.appendChild(item);
+
+  });
+
+  area.appendChild(chart);
+
+}
+
+
+// =====================================
+// 要素作成
+// =====================================
+
+function createElement(tag, className, value) {
+
+  const element = document.createElement(tag);
+
+  element.className = className;
+  element.textContent = value;
+
+  return element;
+
+}
+
+
+// =====================================
+// 学習カレンダー
+// =====================================
+
+function changeCalendarMonth(amount) {
+
+  calendarDate.setMonth(
+    calendarDate.getMonth() + amount
+  );
+
+  renderCalendar();
+
+}
+
+
+function renderCalendar() {
+
+  const year = calendarDate.getFullYear();
+
+  const month = calendarDate.getMonth();
+
+  document.getElementById("calendarTitle").textContent =
+    `${year}年 ${month + 1}月`;
+
+  const area = document.getElementById("calendar");
+
+  area.innerHTML = "";
+
+  const weekdays = [
+    "月", "火", "水", "木", "金", "土", "日"
+  ];
+
+  weekdays.forEach(day => {
+
+    const div = createElement(
+      "div",
+      "calendar-weekday",
+      day
+    );
+
+    area.appendChild(div);
+
+  });
+
+  const firstDay = new Date(year, month, 1);
+
+  const lastDate = new Date(year, month + 1, 0).getDate();
+
+  const offset = (firstDay.getDay() + 6) % 7;
+
+  for (let i = 0; i < offset; i++) {
+
+    const blank = document.createElement("div");
+    blank.className = "calendar-day empty-day";
+
+    area.appendChild(blank);
+
+  }
+
+  const studyDates = new Set();
+
+  answerHistory.forEach(item => {
+
+    const d = getAnswerDate(item);
+
+    if (d) {
+      studyDates.add(dateKey(d));
+    }
+
+  });
+
+  const todayKey = dateKey(new Date());
+
+  for (let day = 1; day <= lastDate; day++) {
+
+    const d = new Date(year, month, day);
+
+    const key = dateKey(d);
+
+    const studied = studyDates.has(key);
+
+    const div = document.createElement("div");
+
+    div.className = "calendar-day";
+
+    if (studied) {
+      div.classList.add("studied");
+    }
+
+    if (key === todayKey) {
+      div.classList.add("today");
+    }
+
+    const number = document.createElement("span");
+    number.textContent = day;
+
+    div.appendChild(number);
+
+    if (studied) {
+
+      const mark = createElement(
+        "span",
+        "calendar-mark",
+        "●"
+      );
+
+      div.appendChild(mark);
+
+    }
+
+    area.appendChild(div);
+
+  }
+
+}
+
+
+// =====================================
+// 学習履歴
+// =====================================
+
+function renderHistory() {
+
+  const area = document.getElementById("history");
+
+  area.innerHTML = "";
+
+  if (answerHistory.length === 0) {
+
+    // 旧localStorageの履歴も表示する
+    const oldHistory = JSON.parse(
+      localStorage.getItem("quizHistory") || "{}"
+    );
+
+    const records = oldHistory[currentUser] || [];
+
+    if (records.length === 0) {
+
+      area.innerHTML =
+        '<div class="empty-message">まだ学習履歴がありません。</div>';
+
       return;
     }
 
-    const user = doc.data();
+    records.slice().reverse().slice(0, 10).forEach(item => {
 
-    const fullname = escapeHTML(user.fullname || "未登録");
-    const username = escapeHTML(user.username || currentUser);
-    const grade = escapeHTML(user.grade || "未登録");
-    const memberId = escapeHTML(user.memberId || "未登録");
+      const div = document.createElement("div");
+      div.className = "history-item";
 
-    profile.innerHTML = `
-      <div class="profile-card">
+      const date = createElement(
+        "div",
+        "history-top",
+        item.date || "日付不明"
+      );
 
-        <div class="profile-item">
-          <div class="profile-icon">👤</div>
-          <div class="profile-info">
-            <span class="profile-label">氏名</span>
-            <span class="profile-value">${fullname}</span>
-          </div>
-        </div>
+      const subject = createElement(
+        "strong",
+        "",
+        item.subject || "科目不明"
+      );
 
-        <div class="profile-item">
-          <div class="profile-icon">📛</div>
-          <div class="profile-info">
-            <span class="profile-label">ユーザー名</span>
-            <span class="profile-value">${username}</span>
-          </div>
-        </div>
+      const rate = item.total > 0
+        ? Math.round(item.score / item.total * 100)
+        : 0;
 
-        <div class="profile-item">
-          <div class="profile-icon">🎓</div>
-          <div class="profile-info">
-            <span class="profile-label">学年</span>
-            <span class="profile-value">${grade}</span>
-          </div>
-        </div>
+      const result = createElement(
+        "div",
+        "history-result",
+        `${item.score || 0}/${item.total || 0}問（${rate}%）`
+      );
 
-      </div>
+      div.appendChild(date);
+      div.appendChild(subject);
+      div.appendChild(result);
 
-      <div class="member-number" style="margin-top:14px;">
-        <div class="member-number-label">
-          会員番号
-        </div>
-        <div class="member-number-value">
-          ${memberId}
-        </div>
-      </div>
-    `;
+      area.appendChild(div);
 
-  } catch (error) {
-    console.error("プロフィール取得エラー:", error);
+    });
 
-    profile.innerHTML = `
-      <div class="error-message">
-        データを取得できませんでした。<br>
-        通信環境を確認して、もう一度お試しください。
-      </div>
-    `;
+    return;
   }
+
+  answerHistory.slice(0, 30).forEach(item => {
+
+    const div = document.createElement("div");
+    div.className = "history-item";
+
+    const d = getAnswerDate(item);
+
+    const dateText = d
+      ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`
+      : "日付不明";
+
+    const top = document.createElement("div");
+    top.className = "history-top";
+
+    const subject = createElement(
+      "strong",
+      "",
+      item.subject || "科目不明"
+    );
+
+    const date = createElement(
+      "span",
+      "sub-text",
+      dateText
+    );
+
+    top.appendChild(subject);
+    top.appendChild(date);
+
+    const chapter = createElement(
+      "div",
+      "sub-text",
+      item.chapter || "章未登録"
+    );
+
+    const result = createElement(
+      "div",
+      "history-result",
+      item.isCorrect === true
+        ? "⭕ 正解"
+        : "❌ 不正解"
+    );
+
+    result.style.color =
+      item.isCorrect === true
+        ? "var(--success)"
+        : "var(--danger)";
+
+    const mode = createElement(
+      "div",
+      "sub-text",
+      item.mode === "review" ? "復習問題" : "通常問題"
+    );
+
+    div.appendChild(top);
+    div.appendChild(chapter);
+    div.appendChild(result);
+    div.appendChild(mode);
+
+    area.appendChild(div);
+
+  });
+
 }
 
-loadProfile();
+
+// =====================================
+// 実行
+// =====================================
+
+loadMyPage();
 
 </script>
 

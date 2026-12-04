@@ -8,7 +8,6 @@
 
   <link rel="stylesheet" href="unified.css">
 
-  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -50,64 +49,159 @@
       font-weight: bold;
     }
 
-    .subject-card {
-      margin-bottom: 20px;
-      padding: 18px;
-      background: var(--card-background);
-      border: 1px solid var(--border-color);
-      border-left: 5px solid var(--main-color);
-      border-radius: 13px;
-      box-shadow: var(--shadow);
+    .total-detail {
+      margin-top: 8px;
+      color: var(--text-sub);
+      font-size: 13px;
     }
 
-    .subject-title {
-      font-size: 19px;
-      font-weight: bold;
-      margin-bottom: 15px;
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
-    .chapter-card {
-      margin-top: 12px;
-      padding: 15px;
-      background: var(--background);
-      border-radius: 10px;
-    }
-
-    .chapter-title {
-      font-size: 16px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-
-    .question-card {
-      margin-top: 10px;
-      padding: 13px;
-      background: var(--card-background);
+    .toolbar button {
+      flex: 1;
+      padding: 11px;
       border: 1px solid var(--border-color);
       border-radius: 9px;
+      background: var(--card-background);
+      color: var(--text-main);
+      font-weight: bold;
+      cursor: pointer;
     }
 
-    .question-text {
-      font-size: 14px;
-      line-height: 1.7;
-      margin-bottom: 10px;
-      white-space: pre-wrap;
+    .toolbar button:hover {
+      background: var(--background);
+    }
+
+    .breadcrumb {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--background);
+      border-radius: 9px;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.8;
       overflow-wrap: anywhere;
     }
 
-    .wrong-count {
-      display: inline-block;
-      padding: 5px 10px;
-      background: var(--danger-light);
-      color: var(--danger);
+    .breadcrumb strong {
+      color: var(--main-dark);
+    }
+
+    .section-heading {
+      margin: 18px 0 12px;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .selection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .selection-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 17px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--card-background);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .selection-button:hover {
+      border-color: var(--main-color);
+      background: var(--background);
+      transform: translateY(-1px);
+    }
+
+    .selection-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .selection-title {
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .selection-description {
+      margin-top: 5px;
+      color: var(--text-sub);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .selection-count {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      background: var(--main-light);
+      color: var(--main-dark);
       border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .question-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      background: var(--card-background);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .question-button:hover {
+      border-color: var(--main-color);
+      background: var(--background);
+    }
+
+    .question-button-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .question-number {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--main-dark);
       font-size: 13px;
       font-weight: bold;
     }
 
-    .start-button {
-      width: 100%;
-      margin-top: 12px;
+    .question-preview {
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .wrong-count {
+      flex-shrink: 0;
+      padding: 5px 9px;
+      background: var(--danger-light);
+      color: var(--danger);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
     }
 
     .empty {
@@ -115,6 +209,7 @@
       text-align: center;
       color: var(--text-sub);
       line-height: 1.9;
+      white-space: pre-line;
     }
 
     .empty-icon {
@@ -125,9 +220,14 @@
     .home-button {
       width: 100%;
       margin-top: 22px;
+      padding: 13px;
       background: #edf1f2;
       color: var(--text-main);
       border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     .loading {
@@ -142,6 +242,20 @@
       background: var(--danger-light);
       border-radius: 10px;
       line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+      .review-container {
+        margin: 15px auto;
+      }
+
+      .selection-button {
+        padding: 14px;
+      }
+
+      .question-button {
+        padding: 13px;
+      }
     }
   </style>
 </head>
@@ -158,15 +272,36 @@
       <h1>復習リスト</h1>
 
       <p class="review-subtitle">
-        間違えた問題と回数を確認できます。<br>
-        苦手な問題を一つずつ克服しましょう。
+        間違えた問題を一つずつ克服しましょう。<br>
+        科目・章・問題の順番に選択できます。
       </p>
     </header>
 
+    <div class="toolbar">
+
+      <button
+        type="button"
+        id="backButton"
+        style="display:none;">
+        ← 戻る
+      </button>
+
+      <button
+        type="button"
+        id="refreshButton">
+        ↻ 更新する
+      </button>
+
+    </div>
+
+    <div id="breadcrumb" class="breadcrumb" style="display:none;"></div>
+
     <div id="reviewArea">
+
       <div class="loading">
         復習データを読み込んでいます...
       </div>
+
     </div>
 
     <button
@@ -206,6 +341,26 @@ const db = firebase.firestore();
 const currentUser = localStorage.getItem("currentUser");
 
 const reviewArea = document.getElementById("reviewArea");
+const breadcrumb = document.getElementById("breadcrumb");
+const backButton = document.getElementById("backButton");
+const refreshButton = document.getElementById("refreshButton");
+
+
+// =====================================
+// 画面管理
+// =====================================
+
+// subjects : 科目選択画面
+// chapters : 章選択画面
+// questions : 問題選択画面
+
+let currentView = "subjects";
+
+let selectedSubject = "";
+let selectedChapter = "";
+
+let reviewQuestions = [];
+let grouped = {};
 
 
 // =====================================
@@ -252,12 +407,424 @@ function createText(tag, className, value) {
 
 
 // =====================================
-// 復習データ取得
+// ボタン作成
+// =====================================
+
+function createSelectionButton(title, description, count, callback) {
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "selection-button";
+
+  const main = document.createElement("div");
+  main.className = "selection-main";
+
+  const titleElement = createText(
+    "div",
+    "selection-title",
+    title
+  );
+
+  const descriptionElement = createText(
+    "div",
+    "selection-description",
+    description
+  );
+
+  main.appendChild(titleElement);
+  main.appendChild(descriptionElement);
+
+  const countElement = createText(
+    "span",
+    "selection-count",
+    `${count}問`
+  );
+
+  const arrow = createText(
+    "span",
+    "",
+    "›"
+  );
+
+  arrow.style.fontSize = "24px";
+  arrow.style.color = "var(--text-sub)";
+
+  button.appendChild(main);
+  button.appendChild(countElement);
+  button.appendChild(arrow);
+
+  button.addEventListener("click", callback);
+
+  return button;
+}
+
+
+// =====================================
+// 問題用ボタン作成
+// =====================================
+
+function createQuestionButton(item, index) {
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "question-button";
+
+  const main = document.createElement("div");
+  main.className = "question-button-main";
+
+  const number = createText(
+    "span",
+    "question-number",
+    `問題 ${index + 1}`
+  );
+
+  const preview = createText(
+    "div",
+    "question-preview",
+    item.question
+  );
+
+  main.appendChild(number);
+  main.appendChild(preview);
+
+  const wrongCount = createText(
+    "span",
+    "wrong-count",
+    `${item.wrongCount}回間違い`
+  );
+
+  button.appendChild(main);
+  button.appendChild(wrongCount);
+
+  button.addEventListener("click", () => {
+    startSingleReview(item);
+  });
+
+  return button;
+}
+
+
+// =====================================
+// 合計表示
+// =====================================
+
+function createTotalBox(count, detail) {
+
+  const totalBox = document.createElement("div");
+  totalBox.className = "total-box";
+
+  totalBox.appendChild(
+    createText(
+      "span",
+      "",
+      "復習が必要な問題"
+    )
+  );
+
+  totalBox.appendChild(
+    createText(
+      "span",
+      "total-number",
+      `${count}問`
+    )
+  );
+
+  totalBox.appendChild(
+    createText(
+      "p",
+      "total-detail",
+      detail
+    )
+  );
+
+  return totalBox;
+}
+
+
+// =====================================
+// パンくずリスト
+// =====================================
+
+function updateBreadcrumb() {
+
+  if (currentView === "subjects") {
+
+    breadcrumb.style.display = "none";
+    backButton.style.display = "none";
+
+    return;
+  }
+
+  breadcrumb.style.display = "block";
+  backButton.style.display = "block";
+
+  if (currentView === "chapters") {
+
+    breadcrumb.innerHTML = "";
+
+    breadcrumb.appendChild(
+      createText("span", "", "復習リスト")
+    );
+
+    breadcrumb.appendChild(
+      createText("span", "", " ＞ ")
+    );
+
+    breadcrumb.appendChild(
+      createText("strong", "", selectedSubject)
+    );
+
+  } else if (currentView === "questions") {
+
+    breadcrumb.innerHTML = "";
+
+    breadcrumb.appendChild(
+      createText("span", "", "復習リスト")
+    );
+
+    breadcrumb.appendChild(
+      createText("span", "", " ＞ ")
+    );
+
+    breadcrumb.appendChild(
+      createText("span", "", selectedSubject)
+    );
+
+    breadcrumb.appendChild(
+      createText("span", "", " ＞ ")
+    );
+
+    breadcrumb.appendChild(
+      createText("strong", "", selectedChapter)
+    );
+
+  }
+}
+
+
+// =====================================
+// 画面切り替え
+// =====================================
+
+function changeView(view) {
+
+  currentView = view;
+
+  updateBreadcrumb();
+
+  if (view === "subjects") {
+    renderSubjects();
+  }
+
+  if (view === "chapters") {
+    renderChapters();
+  }
+
+  if (view === "questions") {
+    renderQuestions();
+  }
+
+}
+
+
+// =====================================
+// STEP 1：科目選択
+// =====================================
+
+function renderSubjects() {
+
+  updateBreadcrumb();
+
+  reviewArea.innerHTML = "";
+
+  reviewArea.appendChild(
+    createTotalBox(
+      reviewQuestions.length,
+      `登録科目：${Object.keys(grouped).length}科目`
+    )
+  );
+
+  reviewArea.appendChild(
+    createText(
+      "h2",
+      "section-heading",
+      "🏥 復習する科目を選択"
+    )
+  );
+
+  const list = document.createElement("div");
+  list.className = "selection-list";
+
+  const subjects = Object.keys(grouped).sort();
+
+  subjects.forEach(subjectName => {
+
+    let subjectCount = 0;
+
+    Object.keys(grouped[subjectName]).forEach(chapterName => {
+      subjectCount += grouped[subjectName][chapterName].length;
+    });
+
+    const button = createSelectionButton(
+      `🏥 ${subjectName}`,
+      "この科目の復習問題を確認する",
+      subjectCount,
+      () => {
+
+        selectedSubject = subjectName;
+        selectedChapter = "";
+
+        changeView("chapters");
+
+      }
+    );
+
+    list.appendChild(button);
+
+  });
+
+  reviewArea.appendChild(list);
+
+}
+
+
+// =====================================
+// STEP 2：章選択
+// =====================================
+
+function renderChapters() {
+
+  updateBreadcrumb();
+
+  reviewArea.innerHTML = "";
+
+  const chapters = grouped[selectedSubject];
+
+  if (!chapters) {
+
+    showMessage(
+      "📚",
+      "この科目の復習問題はありません。"
+    );
+
+    return;
+  }
+
+  let total = 0;
+
+  Object.keys(chapters).forEach(chapterName => {
+    total += chapters[chapterName].length;
+  });
+
+  reviewArea.appendChild(
+    createTotalBox(
+      total,
+      `${selectedSubject}の復習問題`
+    )
+  );
+
+  reviewArea.appendChild(
+    createText(
+      "h2",
+      "section-heading",
+      "📚 復習する章を選択"
+    )
+  );
+
+  const list = document.createElement("div");
+  list.className = "selection-list";
+
+  Object.keys(chapters).sort().forEach(chapterName => {
+
+    const questions = chapters[chapterName];
+
+    const button = createSelectionButton(
+      `📖 ${chapterName}`,
+      "この章の復習問題を確認する",
+      questions.length,
+      () => {
+
+        selectedChapter = chapterName;
+
+        changeView("questions");
+
+      }
+    );
+
+    list.appendChild(button);
+
+  });
+
+  reviewArea.appendChild(list);
+
+}
+
+
+// =====================================
+// STEP 3：問題選択
+// =====================================
+
+function renderQuestions() {
+
+  updateBreadcrumb();
+
+  reviewArea.innerHTML = "";
+
+  const questions =
+    grouped[selectedSubject]?.[selectedChapter];
+
+  if (!questions || questions.length === 0) {
+
+    showMessage(
+      "📝",
+      "この章の復習問題はありません。"
+    );
+
+    return;
+  }
+
+  reviewArea.appendChild(
+    createTotalBox(
+      questions.length,
+      `${selectedSubject} / ${selectedChapter}`
+    )
+  );
+
+  reviewArea.appendChild(
+    createText(
+      "h2",
+      "section-heading",
+      "📝 復習する問題を選択"
+    )
+  );
+
+  const list = document.createElement("div");
+  list.className = "selection-list";
+
+  // 間違えた回数が多い順
+  const sortedQuestions = [...questions].sort(
+    (a, b) => b.wrongCount - a.wrongCount
+  );
+
+  sortedQuestions.forEach((item, index) => {
+
+    const button = createQuestionButton(item, index);
+
+    list.appendChild(button);
+
+  });
+
+  reviewArea.appendChild(list);
+
+}
+
+
+// =====================================
+// Firebaseから復習データ取得
 // =====================================
 
 async function loadReviewData() {
 
-  // ログイン確認
   if (!currentUser) {
 
     showMessage(
@@ -271,6 +838,16 @@ async function loadReviewData() {
 
     return;
   }
+
+  reviewArea.innerHTML = "";
+
+  const loading = createText(
+    "div",
+    "loading",
+    "復習データを読み込んでいます..."
+  );
+
+  reviewArea.appendChild(loading);
 
   try {
 
@@ -286,7 +863,7 @@ async function loadReviewData() {
     // 復習対象だけ取得
     // =====================================
 
-    const reviewQuestions = [];
+    reviewQuestions = [];
 
     snapshot.forEach(doc => {
 
@@ -298,11 +875,19 @@ async function loadReviewData() {
       }
 
       reviewQuestions.push({
+
         id: doc.id,
+
         subject: data.subject || "未分類",
+
         chapter: data.chapter || "未分類",
+
         question: data.question || "問題文がありません",
-        wrongCount: Number(data.wrongCount) || 0
+
+        wrongCount: Number(data.wrongCount) || 0,
+
+        updatedAt: data.updatedAt || null
+
       });
 
     });
@@ -313,6 +898,15 @@ async function loadReviewData() {
     // =====================================
 
     if (reviewQuestions.length === 0) {
+
+      grouped = {};
+
+      currentView = "subjects";
+
+      selectedSubject = "";
+      selectedChapter = "";
+
+      updateBreadcrumb();
 
       showMessage(
         "🎉",
@@ -327,7 +921,7 @@ async function loadReviewData() {
     // 教科 → 章 → 問題に分類
     // =====================================
 
-    const grouped = {};
+    grouped = {};
 
     reviewQuestions.forEach(item => {
 
@@ -344,151 +938,13 @@ async function loadReviewData() {
     });
 
 
-    // =====================================
-    // 合計表示
-    // =====================================
+    // 更新後は科目選択画面に戻す
+    currentView = "subjects";
 
-    reviewArea.innerHTML = "";
+    selectedSubject = "";
+    selectedChapter = "";
 
-    const totalBox = document.createElement("div");
-    totalBox.className = "total-box";
-
-    totalBox.appendChild(
-      createText("span", "", "復習が必要な問題")
-    );
-
-    totalBox.appendChild(
-      createText(
-        "span",
-        "total-number",
-        `${reviewQuestions.length}問`
-      )
-    );
-
-    reviewArea.appendChild(totalBox);
-
-
-    // =====================================
-    // 教科別表示
-    // =====================================
-
-    Object.keys(grouped).sort().forEach(subjectName => {
-
-      const subjectCard = document.createElement("div");
-      subjectCard.className = "subject-card";
-
-      const subjectTitle = createText(
-        "div",
-        "subject-title",
-        `🏥 ${subjectName}`
-      );
-
-      subjectCard.appendChild(subjectTitle);
-
-
-      // =====================================
-      // 章別表示
-      // =====================================
-
-      Object.keys(grouped[subjectName]).sort().forEach(chapterName => {
-
-        const questions = grouped[subjectName][chapterName];
-
-        const chapterCard = document.createElement("div");
-        chapterCard.className = "chapter-card";
-
-        const chapterTitle = createText(
-          "div",
-          "chapter-title",
-          `📚 ${chapterName}`
-        );
-
-        chapterCard.appendChild(chapterTitle);
-
-
-        // =====================================
-        // 問題数
-        // =====================================
-
-        const count = createText(
-          "p",
-          "review-count",
-          `間違えた問題：${questions.length}問`
-        );
-
-        chapterCard.appendChild(count);
-
-
-        // =====================================
-        // 問題別表示
-        // =====================================
-
-        questions
-          .sort((a, b) => b.wrongCount - a.wrongCount)
-          .forEach((item, index) => {
-
-            const questionCard = document.createElement("div");
-            questionCard.className = "question-card";
-
-            const questionText = createText(
-              "div",
-              "question-text",
-              `${index + 1}. ${item.question}`
-            );
-
-            const wrongCount = createText(
-              "span",
-              "wrong-count",
-              `❌ 間違えた回数：${item.wrongCount}回`
-            );
-
-            questionCard.appendChild(questionText);
-            questionCard.appendChild(wrongCount);
-
-            chapterCard.appendChild(questionCard);
-
-          });
-
-
-        // =====================================
-        // この章を復習する
-        // =====================================
-
-        const startButton = document.createElement("button");
-
-        startButton.className = "start-button";
-        startButton.textContent = "この章を復習する";
-
-        startButton.addEventListener("click", () => {
-
-          localStorage.setItem(
-            "selectedSubject",
-            subjectName
-          );
-
-          localStorage.setItem(
-            "selectedChapter",
-            chapterName
-          );
-
-          localStorage.setItem(
-            "reviewMode",
-            "true"
-          );
-
-          location.href = "quiz.html";
-
-        });
-
-        chapterCard.appendChild(startButton);
-
-        subjectCard.appendChild(chapterCard);
-
-      });
-
-      reviewArea.appendChild(subjectCard);
-
-    });
+    changeView("subjects");
 
   } catch (error) {
 
@@ -507,6 +963,91 @@ async function loadReviewData() {
   }
 
 }
+
+
+// =====================================
+// 1問だけ復習する
+// =====================================
+
+function startSingleReview(item) {
+
+  if (!item || !item.id) {
+
+    alert("問題情報を取得できませんでした。");
+
+    return;
+  }
+
+  // 科目を保存
+  localStorage.setItem(
+    "selectedSubject",
+    item.subject
+  );
+
+  // 章を保存
+  localStorage.setItem(
+    "selectedChapter",
+    item.chapter
+  );
+
+  // クイズ画面に渡す1問分の情報
+  localStorage.setItem(
+    "reviewSingleQuestion",
+    JSON.stringify({
+
+      subject: item.subject,
+
+      chapter: item.chapter,
+
+      questionDocId: item.id
+
+    })
+  );
+
+  // 古い復習指定を残さない
+  localStorage.removeItem("reviewMode");
+
+  location.href = "quiz.html";
+
+}
+
+
+// =====================================
+// 戻るボタン
+// =====================================
+
+backButton.addEventListener("click", () => {
+
+  if (currentView === "questions") {
+
+    selectedChapter = "";
+
+    changeView("chapters");
+
+    return;
+  }
+
+  if (currentView === "chapters") {
+
+    selectedSubject = "";
+
+    changeView("subjects");
+
+    return;
+  }
+
+});
+
+
+// =====================================
+// 更新ボタン
+// =====================================
+
+refreshButton.addEventListener("click", () => {
+
+  loadReviewData();
+
+});
 
 
 // =====================================
