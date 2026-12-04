@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8f8">
   <title>鍼灸Study - クイズ</title>
 
   <link rel="stylesheet" href="unified.css">
@@ -11,35 +12,30 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      padding-bottom: 90px;
+      padding-bottom: 96px;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     .quiz-header {
       text-align: center;
       margin-bottom: 18px;
     }
 
-    .quiz-header h1 {
-      margin-bottom: 8px;
-    }
+    .quiz-header h1 { margin-bottom: 8px; }
 
     .quiz-note {
       color: var(--text-sub);
       font-size: 13px;
-      line-height: 1.7;
+      line-height: 1.75;
     }
 
     .quiz-card {
-      max-width: 720px;
+      max-width: 760px;
       margin: 16px auto;
       padding: 22px;
       background: var(--card-background);
@@ -48,64 +44,70 @@
       box-shadow: var(--shadow);
     }
 
-    .quiz-card h2 {
-      margin-top: 0;
-    }
+    .quiz-card h2 { margin-top: 0; }
 
     .quiz-btn {
       display: block;
       width: 100%;
       margin: 12px 0;
       padding: 15px 16px;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 11px;
       background: var(--main-color);
-      color: white;
+      color: #fff;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
+      line-height: 1.6;
       text-align: left;
       cursor: pointer;
-      transition: 0.2s;
+      transition: background .2s, transform .15s, opacity .2s;
+      overflow-wrap: anywhere;
     }
 
     .quiz-btn:hover {
       background: var(--main-dark);
     }
 
+    .quiz-btn:active { transform: scale(.99); }
+
     .quiz-btn:disabled {
-      opacity: 1;
-      cursor: default;
+      opacity: .75;
+      cursor: not-allowed;
     }
 
     .quiz-btn.secondary {
       background: #edf1f2;
       color: var(--text-main);
-      border: 1px solid var(--border-color);
+      border-color: var(--border-color);
     }
 
-    .quiz-btn.secondary:hover {
-      background: #e1e8ea;
-    }
+    .quiz-btn.secondary:hover { background: #e1e8ea; }
 
     .quiz-btn.correct {
       background: var(--success) !important;
-      color: white !important;
+      color: #fff !important;
     }
 
     .quiz-btn.wrong {
       background: var(--danger) !important;
-      color: white !important;
+      color: #fff !important;
+    }
+
+    .quiz-btn:focus-visible,
+    .quiz-home-bar button:focus-visible {
+      outline: 3px solid var(--main-color);
+      outline-offset: 3px;
     }
 
     .quiz-progress {
       color: var(--text-sub);
       font-size: 13px;
-      margin-bottom: 12px;
+      margin: 0 0 12px;
     }
 
     .progress-track {
       width: 100%;
-      height: 8px;
+      height: 9px;
       overflow: hidden;
       margin: 12px 0 20px;
       background: #e7edef;
@@ -114,9 +116,10 @@
 
     .progress-bar {
       height: 100%;
+      width: 0;
       background: var(--main-color);
       border-radius: 20px;
-      transition: width 0.25s;
+      transition: width .25s ease;
     }
 
     .quiz-level {
@@ -127,16 +130,16 @@
       background: var(--main-light);
       color: var(--main-dark);
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
     }
 
     .question-text {
+      margin: 18px 0;
       font-size: 17px;
-      font-weight: bold;
+      font-weight: 700;
       line-height: 1.9;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      margin: 18px 0;
     }
 
     .choice-list {
@@ -144,14 +147,12 @@
       gap: 10px;
     }
 
-    .choice-list .quiz-btn {
-      margin: 0;
-    }
+    .choice-list .quiz-btn { margin: 0; }
 
     .quiz-feedback {
       margin-top: 18px;
       font-size: 17px;
-      font-weight: bold;
+      font-weight: 700;
       line-height: 1.7;
     }
 
@@ -164,6 +165,55 @@
       line-height: 1.9;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+
+    .quiz-status {
+      margin: 12px 0;
+      padding: 11px 13px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .quiz-status.warning {
+      border-color: #e6bd69;
+      background: #fff8e8;
+      color: #77520b;
+    }
+
+    .quiz-status.success {
+      border-color: #9bc9ae;
+      background: #eff9f2;
+      color: #23613b;
+    }
+
+    .menu-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .menu-stat {
+      padding: 13px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--background);
+    }
+
+    .menu-stat-label {
+      display: block;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .menu-stat-value {
+      display: block;
+      margin-top: 4px;
+      font-size: 21px;
+      font-weight: 700;
     }
 
     .result-score {
@@ -179,7 +229,7 @@
       margin: 8px 0;
       color: var(--main-dark);
       font-size: 30px;
-      font-weight: bold;
+      font-weight: 700;
     }
 
     .result-details {
@@ -191,15 +241,33 @@
 
     .result-details p {
       margin: 8px 0;
+      line-height: 1.7;
     }
+
+    .result-detail-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .result-detail-item:last-child { border-bottom: 0; }
+
+    .result-detail-question {
+      margin-bottom: 5px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .result-detail-correct { color: var(--success); }
+    .result-detail-wrong { color: var(--danger); }
 
     .quiz-home-bar {
       position: fixed;
+      right: 0;
       bottom: 0;
       left: 0;
       z-index: 1000;
       width: 100%;
-      padding: 12px 16px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       background: var(--card-background);
       border-top: 1px solid var(--border-color);
     }
@@ -215,52 +283,71 @@
       background: #edf1f2;
       color: var(--text-main);
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
+    }
+
+    .quiz-actions {
+      display: grid;
+      gap: 2px;
+      margin-top: 16px;
+    }
+
+    .quiz-actions .quiz-btn { margin: 7px 0; }
+
+    .loading-indicator {
+      color: var(--text-sub);
+      font-size: 13px;
     }
 
     @media (max-width: 600px) {
       .quiz-card {
+        margin: 12px auto;
         padding: 18px;
+        border-radius: 13px;
       }
 
-      .question-text {
-        font-size: 16px;
+      .question-text { font-size: 16px; }
+      .menu-stat-grid { gap: 8px; }
+      .menu-stat { padding: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
       }
     }
   </style>
 </head>
 
 <body>
-
   <main class="container">
-
     <section class="quiz-card quiz-header">
       <h1>📝 クイズ</h1>
       <p id="subjectTitle"></p>
       <p id="chapterTitle" class="quiz-note"></p>
     </section>
 
+    <div id="globalStatus" class="quiz-status hidden" role="status" aria-live="polite"></div>
     <section id="menu" class="quiz-card"></section>
-
-    <section id="quiz"></section>
-
+    <section id="quiz" aria-live="polite"></section>
   </main>
 
   <div class="quiz-home-bar">
-    <button type="button" onclick="goHome()">
-      ← ホームに戻る
-    </button>
+    <button type="button" id="homeButton">← ホームに戻る</button>
   </div>
 
   <script src="questions.js"></script>
 
   <script>
-  document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
 
-    // =================================
-    // Firebase設定
-    // =================================
+  document.addEventListener("DOMContentLoaded", function () {
+    // ============================================================
+    // 1. Firebase初期化・基本設定
+    // ============================================================
 
     const firebaseConfig = {
       apiKey: "AIzaSyCP1hLNtyZAsrWg27puxdgOdHz6ZAHt4EM",
@@ -268,25 +355,45 @@
       projectId: "shinkyu-study"
     };
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
+    let db = null;
+    let firebaseAvailable = false;
+
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        firebaseAvailable = Boolean(db);
+      }
+    } catch (error) {
+      console.error("Firebase初期化エラー:", error);
+      firebaseAvailable = false;
     }
 
-    const db = firebase.firestore();
-    const currentUser = localStorage.getItem("currentUser");
-
-    const subject = localStorage.getItem("selectedSubject");
-    let chapter = localStorage.getItem("selectedChapter") || "";
+    const currentUser = safeGetLocalStorage("currentUser");
+    const subject = safeGetLocalStorage("selectedSubject");
+    let chapter = safeGetLocalStorage("selectedChapter") || "";
 
     const menu = document.getElementById("menu");
     const quizArea = document.getElementById("quiz");
-
     const subjectTitle = document.getElementById("subjectTitle");
     const chapterTitle = document.getElementById("chapterTitle");
+    const globalStatus = document.getElementById("globalStatus");
+
+    const SETTINGS = {
+      localHistoryLimit: 500,
+      firebaseHistoryCollection: "answerHistory",
+      progressCollection: "questionProgress",
+      wrongCollection: "wrongQuestions"
+    };
+
+    // ============================================================
+    // 2. アプリ内状態
+    // ============================================================
 
     let questions = [];
     let quiz = [];
-
     let quizIndex = 0;
     let score = 0;
     let results = [];
@@ -294,176 +401,138 @@
     let reviewMode = false;
     let currentFlow = null;
     let wrongStorageKey = "";
+    let answering = false;
+    let resultSaved = false;
+    let singleReviewMode = false;
+    let singleReviewTarget = null;
 
-    // =================================
-    // 共通表示処理
-    // =================================
+    // 結果集計は「通常問題・復習対象問題」の回答のみを対象にする。
+    // レベル1〜3の回答は別枠で記録し、通常問題の正答率を変化させない。
+    let levelAnswerCount = 0;
+    let levelCorrectCount = 0;
 
-    function showMessage(message, buttonText, callback) {
+    // ============================================================
+    // 3. 共通ユーティリティ
+    // ============================================================
+
+    function safeGetLocalStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (error) {
+        console.warn("localStorage読み込みエラー:", key, error);
+        return null;
+      }
+    }
+
+    function safeSetLocalStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (error) {
+        console.error("localStorage保存エラー:", key, error);
+        return false;
+      }
+    }
+
+    function safeRemoveLocalStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (error) {
+        console.warn("localStorage削除エラー:", key, error);
+      }
+    }
+
+    function parseJSON(value, fallback) {
+      try {
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.warn("JSON解析エラー:", error);
+        return fallback;
+      }
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+      }
+      return element;
+    }
+
+    function makeButton(text, className, onClick) {
+      const button = createElement("button", className || "quiz-btn", text);
+      button.type = "button";
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function showStatus(message, type) {
+      globalStatus.textContent = message;
+      globalStatus.className = "quiz-status";
+      if (type) globalStatus.classList.add(type);
+      globalStatus.classList.remove("hidden");
+    }
+
+    function hideStatus() {
+      globalStatus.textContent = "";
+      globalStatus.className = "quiz-status hidden";
+    }
+
+    function showMessage(message, buttonText, callback, note) {
       menu.classList.remove("hidden");
       quizArea.innerHTML = "";
       menu.innerHTML = "";
 
-      const p = document.createElement("p");
-      p.textContent = message;
-      menu.appendChild(p);
+      const paragraph = createElement("p", "", message);
+      menu.appendChild(paragraph);
 
-      const button = document.createElement("button");
-      button.className = "quiz-btn secondary";
-      button.textContent = buttonText;
-      button.addEventListener("click", callback);
+      if (note) {
+        menu.appendChild(createElement("p", "quiz-note", note));
+      }
 
-      menu.appendChild(button);
+      if (buttonText && typeof callback === "function") {
+        menu.appendChild(
+          makeButton(buttonText, "quiz-btn secondary", callback)
+        );
+      }
     }
 
-    // =================================
-    // 科目データの確認
-    // =================================
+    function formatDate(date) {
+      try {
+        return date.toLocaleString("ja-JP");
+      } catch (error) {
+        return new Date().toISOString();
+      }
+    }
 
-    if (
-      !subject ||
-      typeof allQuiz === "undefined" ||
-      !Array.isArray(allQuiz[subject])
-    ) {
-      showMessage(
-        "科目が選択されていないか、問題データを読み込めませんでした。",
-        "科目選択へ戻る",
-        () => location.href = "quizMenu.html"
+    function getTodayKey() {
+      return new Date().toLocaleDateString("sv-SE");
+    }
+
+    function getQuestionText(question) {
+      return question && question.question
+        ? String(question.question)
+        : "問題文がありません";
+    }
+
+    function isValidQuestion(question) {
+      return Boolean(
+        question &&
+        Array.isArray(question.choices) &&
+        question.choices.length > 0 &&
+        Number.isInteger(question.answer) &&
+        question.answer >= 0 &&
+        question.answer < question.choices.length
       );
-
-      return;
     }
 
-    subjectTitle.textContent = subject;
-
-    const subjectQuestions = allQuiz[subject];
-
-    const chapters = [
-      ...new Set(
-        subjectQuestions
-          .map(q => q.chapter)
-          .filter(Boolean)
-      )
-    ];
-
-    // =================================
-    // 章の確認
-    // =================================
-
-    if (!chapter || !chapters.includes(chapter)) {
-
-      if (chapters.length === 0) {
-        chapterTitle.textContent = "";
-
-        showMessage(
-          "この科目には、まだ問題が登録されていません。",
-          "科目選択へ戻る",
-          () => location.href = "quizMenu.html"
-        );
-
-        return;
-      }
-
-      showChapterMenu(chapters);
-
-    } else {
-      setupChapter();
+    function getOriginalIndex(question) {
+      return questions.findIndex(item => item === question);
     }
 
-    // =================================
-    // 章選択画面
-    // =================================
-
-    function showChapterMenu(list) {
-
-      chapterTitle.textContent = "章を選択してください";
-
-      menu.classList.remove("hidden");
-      quizArea.innerHTML = "";
-      menu.innerHTML = "";
-
-      const heading = document.createElement("h2");
-      heading.textContent = "📚 章を選択";
-      menu.appendChild(heading);
-
-      const description = document.createElement("p");
-      description.className = "quiz-note";
-      description.textContent = "学習したい章を選んでください。";
-      menu.appendChild(description);
-
-      list.forEach(ch => {
-
-        const count = subjectQuestions.filter(
-          q => q.chapter === ch
-        ).length;
-
-        const button = document.createElement("button");
-        button.className = "quiz-btn";
-        button.textContent = `${ch}（${count}問）`;
-
-        button.addEventListener("click", () => {
-          chapter = ch;
-          localStorage.setItem("selectedChapter", chapter);
-          setupChapter();
-        });
-
-        menu.appendChild(button);
-      });
-
-      const backButton = document.createElement("button");
-      backButton.className = "quiz-btn secondary";
-      backButton.textContent = "科目選択に戻る";
-
-      backButton.addEventListener("click", () => {
-        location.href = "quizMenu.html";
-      });
-
-      menu.appendChild(backButton);
-    }
-
-    // =================================
-    // 章の設定
-    // =================================
-
-    async function setupChapter() {
-
-      questions = typeof getQuestions === "function"
-        ? getQuestions(subject, chapter)
-        : subjectQuestions.filter(q => q.chapter === chapter);
-
-      if (!Array.isArray(questions)) {
-        questions = [];
-      }
-
-      wrongStorageKey = `wrongQuestions_${subject}_${chapter}`;
-
-      subjectTitle.textContent = subject;
-      chapterTitle.textContent =
-        `${chapter}　通常問題：${questions.length}問`;
-
-      if (questions.length === 0) {
-        showMessage(
-          "この章には問題がありません。",
-          "科目選択へ戻る",
-          () => location.href = "quizMenu.html"
-        );
-
-        return;
-      }
-
-      await syncWrongIndexesFromFirebase();
-
-      showMenu();
-    }
-
-    // =================================
-    // 問題ごとのFirestore IDを作成
-    // =================================
-
-    function createQuestionDocumentId(q) {
-
-      const source = `${subject}|${chapter}|${q.question || ""}`;
-
+    function getQuestionId(question) {
+      const source = `${subject}|${chapter}|${getQuestionText(question)}`;
       let hash = 2166136261;
 
       for (let i = 0; i < source.length; i++) {
@@ -474,264 +543,576 @@
       return "q_" + (hash >>> 0).toString(16);
     }
 
-    // =================================
-    // Firebaseへ間違い記録を保存
-    // =================================
-
-    async function saveReviewRecord(q, isWrong) {
-
-      if (!currentUser) {
-        console.warn("ログインユーザーが確認できないため、Firebase保存を行いません。");
-        return;
-      }
-
-      const docId = createQuestionDocumentId(q);
-
-      const recordRef = db
-        .collection("users")
-        .doc(currentUser)
-        .collection("wrongQuestions")
-        .doc(docId);
-
-      await db.runTransaction(async transaction => {
-
-        const doc = await transaction.get(recordRef);
-
-        if (isWrong) {
-
-          if (doc.exists) {
-
-            const oldData = doc.data();
-
-            transaction.set(recordRef, {
-              subject: subject,
-              chapter: chapter,
-              question: q.question || "問題文がありません",
-              wrongCount: (Number(oldData.wrongCount) || 0) + 1,
-              isWrong: true,
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-
-          } else {
-
-            transaction.set(recordRef, {
-              subject: subject,
-              chapter: chapter,
-              question: q.question || "問題文がありません",
-              wrongCount: 1,
-              isWrong: true,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-
-          }
-
-        } else if (doc.exists) {
-
-          // 正解しても累計回数は残し、復習対象からだけ外す
-          transaction.set(recordRef, {
-            isWrong: false,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-
-        }
-
-      });
+    function getUserDocument() {
+      if (!db || !currentUser) return null;
+      return db.collection("users").doc(String(currentUser));
     }
 
-    // =================================
-    // Firebaseの復習対象をローカルにも同期
-    // =================================
-
-    async function syncWrongIndexesFromFirebase() {
-
-      if (!currentUser) {
-        return;
-      }
-
-      try {
-
-        const snapshot = await db
-          .collection("users")
-          .doc(currentUser)
-          .collection("wrongQuestions")
-          .get();
-
-        const wrongIndexes = [];
-
-        snapshot.forEach(doc => {
-
-          const data = doc.data();
-
-          if (
-            data.subject !== subject ||
-            data.chapter !== chapter ||
-            data.isWrong === false
-          ) {
-            return;
-          }
-
-          const matchedIndex = questions.findIndex(q =>
-            createQuestionDocumentId(q) === doc.id
-          );
-
-          if (matchedIndex >= 0) {
-            wrongIndexes.push(matchedIndex);
-          }
-
-        });
-
-        saveWrongIndexes(wrongIndexes);
-
-      } catch (error) {
-        console.error("復習データ同期エラー:", error);
-      }
+    function getUserSubcollection(name) {
+      const userRef = getUserDocument();
+      return userRef ? userRef.collection(name) : null;
     }
 
-    // =================================
-    // 間違えた問題の取得
-    // =================================
+    function updateHeader() {
+      subjectTitle.textContent = subject || "";
+      chapterTitle.textContent = chapter
+        ? `${chapter}　通常問題：${questions.length}問`
+        : "";
+    }
 
-    function readWrongIndexes() {
+    // ============================================================
+    // 4. 科目・章データの確認
+    // ============================================================
+    if (!subject || typeof allQuiz === "undefined" ||
+        !allQuiz || !Array.isArray(allQuiz[subject])) {
+      showMessage(
+        "科目が選択されていないか、問題データを読み込めませんでした。",
+        "科目選択へ戻る",
+        () => { location.href = "quizMenu.html"; },
+        "selectedSubjectとquestions.jsの科目名を確認してください。"
+      );
+      return;
+    }
 
-      try {
+    const subjectQuestions = allQuiz[subject];
 
-        const data = JSON.parse(
-          localStorage.getItem(wrongStorageKey) || "[]"
+    const chapters = [
+      ...new Set(
+        subjectQuestions
+          .map(question => question && question.chapter)
+          .filter(Boolean)
+      )
+    ];
+
+    subjectTitle.textContent = subject;
+
+    if (!chapter || !chapters.includes(chapter)) {
+      if (chapters.length === 0) {
+        showMessage(
+          "この科目には、まだ問題が登録されていません。",
+          "科目選択へ戻る",
+          () => { location.href = "quizMenu.html"; }
         );
-
-        return Array.isArray(data)
-          ? data.filter(i =>
-              Number.isInteger(i) &&
-              i >= 0 &&
-              i < questions.length
-            )
-          : [];
-
-      } catch (error) {
-        return [];
+        return;
       }
+      showChapterMenu(chapters);
+    } else {
+      setupChapter();
     }
 
-    // =================================
-    // 間違えた問題の保存
-    // =================================
+    // ============================================================
+    // 5. 章選択画面
+    // ============================================================
 
-    function saveWrongIndexes(indexes) {
+    function showChapterMenu(list) {
+      chapterTitle.textContent = "章を選択してください";
+      menu.classList.remove("hidden");
+      quizArea.innerHTML = "";
+      menu.innerHTML = "";
 
-      localStorage.setItem(
-        wrongStorageKey,
-        JSON.stringify(
-          [...new Set(indexes)].sort((a, b) => a - b)
+      menu.appendChild(createElement("h2", "", "📚 章を選択"));
+      menu.appendChild(
+        createElement("p", "quiz-note", "学習したい章を選んでください。")
+      );
+
+      list.forEach(ch => {
+        const count = subjectQuestions.filter(
+          question => question && question.chapter === ch
+        ).length;
+
+        const button = makeButton(
+          `${ch}（${count}問）`,
+          "quiz-btn",
+          () => {
+            chapter = ch;
+            safeSetLocalStorage("selectedChapter", chapter);
+            setupChapter();
+          }
+        );
+        menu.appendChild(button);
+      });
+
+      menu.appendChild(
+        makeButton(
+          "科目選択に戻る",
+          "quiz-btn secondary",
+          () => { location.href = "quizMenu.html"; }
         )
       );
     }
 
-    // =================================
-    // クイズメニュー
-    // =================================
+    // ============================================================
+    // 6. 章の初期設定
+    // ============================================================
+
+    async function setupChapter() {
+      hideStatus();
+      menu.classList.remove("hidden");
+      quizArea.innerHTML = "";
+      menu.innerHTML = "";
+      menu.appendChild(createElement("p", "loading-indicator", "問題データを準備しています…"));
+
+      try {
+        const selectedQuestions = typeof getQuestions === "function"
+          ? getQuestions(subject, chapter)
+          : subjectQuestions.filter(question =>
+              question && question.chapter === chapter
+            );
+
+        questions = Array.isArray(selectedQuestions)
+          ? selectedQuestions.slice()
+          : [];
+      } catch (error) {
+        console.error("問題データ取得エラー:", error);
+        questions = [];
+      }
+
+      wrongStorageKey = `wrongQuestions_${subject}_${chapter}`;
+      updateHeader();
+
+      if (questions.length === 0) {
+        showMessage(
+          "この章には問題がありません。",
+          "科目選択へ戻る",
+          () => { location.href = "quizMenu.html"; }
+        );
+        return;
+      }
+
+      // 復習リストから特定の1問を指定して起動した場合にも対応する。
+      singleReviewTarget = parseJSON(
+        safeGetLocalStorage("reviewSingleQuestion"),
+        null
+      );
+
+      if (singleReviewTarget) {
+        const targetSubject = singleReviewTarget.subject;
+        const targetChapter = singleReviewTarget.chapter;
+        const targetId = singleReviewTarget.questionDocId;
+
+        if (targetSubject === subject && targetChapter === chapter && targetId) {
+          const targetIndex = questions.findIndex(
+            question => getQuestionId(question) === targetId
+          );
+
+          if (targetIndex >= 0) {
+            singleReviewMode = true;
+            reviewMode = true;
+            quiz = [questions[targetIndex]];
+            startQuiz();
+            return;
+          }
+        }
+
+        safeRemoveLocalStorage("reviewSingleQuestion");
+        singleReviewTarget = null;
+        showMessage(
+          "指定された復習問題が見つかりませんでした。",
+          "復習リストに戻る",
+          () => { location.href = "review.html"; },
+          "問題が削除・変更されていないか確認してください。"
+        );
+        return;
+      }
+
+      await syncWrongIndexesFromFirebase();
+      showMenu();
+    }
+
+    // ============================================================
+    // 7. 間違えた問題のローカル管理
+    // ============================================================
+
+    function readWrongIndexes() {
+      const data = parseJSON(
+        safeGetLocalStorage(wrongStorageKey),
+        []
+      );
+
+      if (!Array.isArray(data)) return [];
+
+      return [...new Set(
+        data.filter(index =>
+          Number.isInteger(index) &&
+          index >= 0 &&
+          index < questions.length
+        )
+      )].sort((a, b) => a - b);
+    }
+
+    function saveWrongIndexes(indexes) {
+      const normalized = [...new Set(
+        (Array.isArray(indexes) ? indexes : []).filter(index =>
+          Number.isInteger(index) &&
+          index >= 0 &&
+          index < questions.length
+        )
+      )].sort((a, b) => a - b);
+
+      return safeSetLocalStorage(
+        wrongStorageKey,
+        JSON.stringify(normalized)
+      );
+    }
+
+    function updateLocalWrongStatus(question, isWrong) {
+      const index = getOriginalIndex(question);
+      if (index < 0) return;
+
+      let indexes = readWrongIndexes();
+
+      if (isWrong) {
+        if (!indexes.includes(index)) indexes.push(index);
+      } else {
+        indexes = indexes.filter(item => item !== index);
+      }
+
+      saveWrongIndexes(indexes);
+    }
+
+    // ============================================================
+    // 8. Firebaseの復習データをローカルへ同期
+    // ============================================================
+
+    async function syncWrongIndexesFromFirebase() {
+      if (!firebaseAvailable || !currentUser) return;
+
+      try {
+        const collection = getUserSubcollection(SETTINGS.wrongCollection);
+        if (!collection) return;
+
+        // 複合インデックス未作成による同期失敗を避けるため、
+        // ユーザーの復習記録を取得して科目・章をクライアント側で絞り込む。
+        const snapshot = await collection.get();
+        const wrongIds = new Set();
+
+        snapshot.forEach(document => {
+          const data = document.data() || {};
+          if (
+            data.subject === subject &&
+            data.chapter === chapter &&
+            data.isWrong !== false
+          ) {
+            wrongIds.add(document.id);
+          }
+        });
+
+        const indexes = [];
+        questions.forEach((question, index) => {
+          if (wrongIds.has(getQuestionId(question))) {
+            indexes.push(index);
+          }
+        });
+
+        saveWrongIndexes(indexes);
+      } catch (error) {
+        console.error("復習データ同期エラー:", error);
+        showStatus(
+          "Firebaseの復習データを同期できませんでした。端末内の保存データで続行します。",
+          "warning"
+        );
+      }
+    }
+
+    // ============================================================
+    // 9. Firebase：間違い記録の保存
+    // ============================================================
+
+    async function saveReviewRecord(question, isWrong) {
+      if (!firebaseAvailable || !currentUser) return false;
+
+      const collection = getUserSubcollection(SETTINGS.wrongCollection);
+      if (!collection) return false;
+
+      const documentId = getQuestionId(question);
+      const recordRef = collection.doc(documentId);
+
+      await db.runTransaction(async transaction => {
+        const document = await transaction.get(recordRef);
+        const oldData = document.exists ? (document.data() || {}) : {};
+        const now = firebase.firestore.FieldValue.serverTimestamp();
+
+        if (isWrong) {
+          const data = {
+            subject,
+            chapter,
+            question: getQuestionText(question),
+            wrongCount: (Number(oldData.wrongCount) || 0) + 1,
+            isWrong: true,
+            updatedAt: now
+          };
+
+          if (!document.exists) data.createdAt = now;
+          transaction.set(recordRef, data, { merge: true });
+        } else if (document.exists) {
+          transaction.set(recordRef, {
+            isWrong: false,
+            updatedAt: now
+          }, { merge: true });
+        }
+      });
+
+      return true;
+    }
+
+    // ============================================================
+    // 10. Firebase：回答履歴・問題別進捗の保存
+    // ============================================================
+
+    async function saveAnswerAnalytics(originalQuestion, answeredQuestion, isCorrect, mode, level) {
+      if (!firebaseAvailable || !currentUser) return false;
+
+      const userRef = getUserDocument();
+      if (!userRef) return false;
+
+      const originalQuestionId = getQuestionId(originalQuestion);
+      const historyRef = userRef.collection(
+        SETTINGS.firebaseHistoryCollection
+      ).doc();
+
+      const progressRef = userRef
+        .collection(SETTINGS.progressCollection)
+        .doc(originalQuestionId);
+
+      const now = firebase.firestore.FieldValue.serverTimestamp();
+      const questionType = mode === "level"
+        ? `level${Number(level) || 1}`
+        : "original";
+
+      const historyData = {
+        subject,
+        chapter,
+        questionDocId: originalQuestionId,
+        question: getQuestionText(answeredQuestion),
+        originalQuestion: getQuestionText(originalQuestion),
+        questionType,
+        mode: reviewMode ? "review" : "normal",
+        isCorrect: Boolean(isCorrect),
+        answeredAt: now,
+        dateKey: getTodayKey()
+      };
+
+      await db.runTransaction(async transaction => {
+        const progressDocument = await transaction.get(progressRef);
+        const old = progressDocument.exists
+          ? (progressDocument.data() || {})
+          : {};
+
+        transaction.set(historyRef, historyData);
+
+        // レベル問題は履歴だけを保存し、元問題の進捗には加算しない。
+        if (questionType === "original") {
+          const attempts = (Number(old.attempts) || 0) + 1;
+          const correctCount = (Number(old.correctCount) || 0) +
+            (isCorrect ? 1 : 0);
+
+          const progressData = {
+            subject,
+            chapter,
+            question: getQuestionText(originalQuestion),
+            attempts,
+            correctCount,
+            everCorrect: Boolean(old.everCorrect) || Boolean(isCorrect),
+            lastAnsweredAt: now,
+            updatedAt: now
+          };
+
+          if (isCorrect && !old.firstCorrectAt) {
+            progressData.firstCorrectAt = now;
+          }
+          if (!progressDocument.exists) {
+            progressData.createdAt = now;
+          }
+
+          transaction.set(progressRef, progressData, { merge: true });
+        }
+      });
+
+      return true;
+    }
+
+    // ============================================================
+    // 11. ローカル学習履歴の保存
+    // ============================================================
+
+    function saveHistory(percent) {
+      if (!currentUser) return false;
+
+      try {
+        const history = parseJSON(
+          safeGetLocalStorage("quizHistory"),
+          {}
+        );
+
+        if (!history || typeof history !== "object" || Array.isArray(history)) {
+          throw new Error("quizHistoryの形式が正しくありません。");
+        }
+
+        if (!Array.isArray(history[currentUser])) {
+          history[currentUser] = [];
+        }
+
+        const originalCorrect = results.filter(result => result.isCorrect).length;
+        const originalTotal = results.length;
+
+        history[currentUser].push({
+          subject: `${subject} ${chapter}`,
+          score: originalCorrect,
+          total: originalTotal,
+          percentage: percent,
+          date: formatDate(new Date()),
+          detail: results.map(result => Boolean(result.isCorrect)),
+          mode: reviewMode ? "review" : "normal",
+          levelAnswerCount,
+          levelCorrectCount
+        });
+
+        if (history[currentUser].length > SETTINGS.localHistoryLimit) {
+          history[currentUser] = history[currentUser].slice(
+            -SETTINGS.localHistoryLimit
+          );
+        }
+
+        return safeSetLocalStorage("quizHistory", JSON.stringify(history));
+      } catch (error) {
+        console.error("クイズ履歴の保存に失敗しました:", error);
+        return false;
+      }
+    }
+
+    // ============================================================
+    // 12. クイズメニュー
+    // ============================================================
 
     function showMenu() {
-
       quizArea.innerHTML = "";
       menu.classList.remove("hidden");
       menu.innerHTML = "";
 
       const wrongCount = readWrongIndexes().length;
 
-      const heading = document.createElement("h2");
-      heading.textContent = "クイズを選択";
-      menu.appendChild(heading);
+      menu.appendChild(createElement("h2", "", "クイズを選択"));
+      menu.appendChild(
+        createElement(
+          "p",
+          "quiz-note",
+          `この章の通常問題は ${questions.length} 問です。出題形式を選んでください。`
+        )
+      );
 
-      const description = document.createElement("p");
-      description.textContent =
-        `この章の通常問題は ${questions.length} 問です。`;
-      menu.appendChild(description);
+      const stats = createElement("div", "menu-stat-grid");
+      const totalStat = createElement("div", "menu-stat");
+      totalStat.appendChild(createElement("span", "menu-stat-label", "登録問題"));
+      totalStat.appendChild(createElement("span", "menu-stat-value", `${questions.length}問`));
 
-      const normalButton = document.createElement("button");
-      normalButton.className = "quiz-btn";
-      normalButton.textContent =
-        `通常クイズ（${questions.length}問）`;
+      const wrongStat = createElement("div", "menu-stat");
+      wrongStat.appendChild(createElement("span", "menu-stat-label", "復習対象"));
+      wrongStat.appendChild(createElement("span", "menu-stat-value", `${wrongCount}問`));
 
-      normalButton.addEventListener("click", () => {
-        reviewMode = false;
-        quiz = questions.slice();
-        startQuiz();
-      });
+      stats.appendChild(totalStat);
+      stats.appendChild(wrongStat);
+      menu.appendChild(stats);
 
-      menu.appendChild(normalButton);
+      menu.appendChild(
+        makeButton(
+          `通常クイズ（${questions.length}問）`,
+          "quiz-btn",
+          () => {
+            reviewMode = false;
+            singleReviewMode = false;
+            quiz = questions.slice();
+            startQuiz();
+          }
+        )
+      );
 
-      const reviewButton = document.createElement("button");
-      reviewButton.className = "quiz-btn";
-      reviewButton.textContent =
-        `間違えた問題だけ（${wrongCount}問）`;
+      const reviewButton = makeButton(
+        `間違えた問題だけ（${wrongCount}問）`,
+        "quiz-btn",
+        () => {
+          const indexes = readWrongIndexes();
+          if (indexes.length === 0) {
+            alert("この章に間違えた問題はありません。");
+            return;
+          }
 
-      reviewButton.addEventListener("click", () => {
-
-        const indexes = readWrongIndexes();
-
-        if (indexes.length === 0) {
-          alert("この章に間違えた問題はありません。");
-          return;
+          reviewMode = true;
+          singleReviewMode = false;
+          quiz = indexes.map(index => questions[index]).filter(Boolean);
+          startQuiz();
         }
-
-        reviewMode = true;
-        quiz = indexes.map(i => questions[i]);
-
-        startQuiz();
-      });
-
+      );
+      reviewButton.disabled = wrongCount === 0;
       menu.appendChild(reviewButton);
 
-      const chapterButton = document.createElement("button");
-      chapterButton.className = "quiz-btn secondary";
-      chapterButton.textContent = "章選択に戻る";
+      menu.appendChild(
+        makeButton(
+          "章選択に戻る",
+          "quiz-btn secondary",
+          () => {
+            safeRemoveLocalStorage("selectedChapter");
+            chapter = "";
+            showChapterMenu(chapters);
+          }
+        )
+      );
 
-      chapterButton.addEventListener("click", () => {
-        localStorage.removeItem("selectedChapter");
-        chapter = "";
-        showChapterMenu(chapters);
-      });
+      menu.appendChild(
+        makeButton(
+          "科目選択に戻る",
+          "quiz-btn secondary",
+          () => { location.href = "quizMenu.html"; }
+        )
+      );
 
-      menu.appendChild(chapterButton);
-
-      const subjectButton = document.createElement("button");
-      subjectButton.className = "quiz-btn secondary";
-      subjectButton.textContent = "科目選択に戻る";
-
-      subjectButton.addEventListener("click", () => {
-        location.href = "quizMenu.html";
-      });
-
-      menu.appendChild(subjectButton);
+      if (!currentUser) {
+        menu.appendChild(
+          createElement(
+            "p",
+            "quiz-status warning",
+            "ログイン情報が確認できません。端末内の履歴は保存できますが、Firebaseへのユーザー別保存は行われません。"
+          )
+        );
+      } else if (!firebaseAvailable) {
+        menu.appendChild(
+          createElement(
+            "p",
+            "quiz-status warning",
+            "Firebaseに接続できません。端末内の履歴を利用して学習を続けられます。"
+          )
+        );
+      }
     }
 
-    // =================================
-    // クイズ開始
-    // =================================
+    // ============================================================
+    // 13. クイズ開始・状態初期化
+    // ============================================================
 
     function startQuiz() {
-
       quizIndex = 0;
       score = 0;
       results = [];
       currentFlow = null;
+      answering = false;
+      resultSaved = false;
+      levelAnswerCount = 0;
+      levelCorrectCount = 0;
 
-      if (quiz.length === 0) {
+      if (!Array.isArray(quiz) || quiz.length === 0) {
         showMenu();
         return;
       }
 
       menu.classList.add("hidden");
+      hideStatus();
       showQuiz();
     }
 
-    // =================================
-    // 問題表示
-    // =================================
+    // ============================================================
+    // 14. 現在の問題を表示
+    // ============================================================
 
     function showQuiz() {
-
       currentFlow = null;
 
       if (quizIndex >= quiz.length) {
@@ -742,518 +1123,576 @@
       renderQuestion(quiz[quizIndex], "original");
     }
 
-    // =================================
-    // 問題と選択肢の表示
-    // =================================
+    // ============================================================
+    // 15. 問題表示・選択肢描画
+    // ============================================================
 
-    function renderQuestion(q, mode) {
-
-      if (
-        !q ||
-        !Array.isArray(q.choices) ||
-        q.choices.length === 0 ||
-        !Number.isInteger(q.answer) ||
-        q.answer < 0 ||
-        q.answer >= q.choices.length
-      ) {
-
-        quizArea.innerHTML = "";
-
-        const errorCard = document.createElement("div");
-        errorCard.className = "quiz-card";
-
-        const errorText = document.createElement("p");
-        errorText.textContent =
-          "この問題のデータに不備があります。次の問題へ進んでください。";
-
-        errorCard.appendChild(errorText);
-
-        const nextButton = document.createElement("button");
-        nextButton.className = "quiz-btn";
-        nextButton.textContent = "次の問題へ";
-
-        nextButton.addEventListener("click", () => {
-
-          if (mode === "original") {
-            quizIndex++;
-          } else if (currentFlow && currentFlow.level < 3) {
-            currentFlow.level++;
-          } else {
-            quizIndex++;
-          }
-
-          showQuiz();
-        });
-
-        errorCard.appendChild(nextButton);
-        quizArea.appendChild(errorCard);
-
+    function renderQuestion(question, mode) {
+      answering = false;
+      if (!isValidQuestion(question)) {
+        renderQuestionError(mode);
         return;
       }
 
       const isOriginal = mode === "original";
-
-      const heading = isOriginal
-        ? `問題 ${quizIndex + 1} / ${quiz.length}`
-        : `復習レベル ${currentFlow.level} / 3`;
+      const card = createElement("div", "quiz-card");
 
       const progressText = isOriginal
         ? `${reviewMode ? "復習クイズ" : "通常クイズ"}　${quizIndex + 1} / ${quiz.length}問`
-        : "元の問題に関連するレベル別問題です。";
+        : `レベル${currentFlow.level}　元の問題に関連する確認問題です。`;
 
-      const card = document.createElement("div");
-      card.className = "quiz-card";
-
-      const progress = document.createElement("p");
-      progress.className = "quiz-progress";
-      progress.textContent = progressText;
-      card.appendChild(progress);
+      card.appendChild(createElement("p", "quiz-progress", progressText));
 
       if (isOriginal) {
-
-        const percentage = Math.round(
-          (quizIndex / quiz.length) * 100
-        );
-
-        const track = document.createElement("div");
-        track.className = "progress-track";
-
-        const bar = document.createElement("div");
-        bar.className = "progress-bar";
-        bar.style.width = percentage + "%";
-
+        const percentage = Math.round((quizIndex / quiz.length) * 100);
+        const track = createElement("div", "progress-track");
+        const bar = createElement("div", "progress-bar");
+        bar.style.width = `${percentage}%`;
         track.appendChild(bar);
         card.appendChild(track);
-
       } else {
-
-        const level = document.createElement("div");
-        level.className = "quiz-level";
-        level.textContent = `レベル${currentFlow.level}`;
-
-        card.appendChild(level);
+        card.appendChild(
+          createElement("div", "quiz-level", `復習レベル ${currentFlow.level} / 3`)
+        );
       }
 
-      const headingElement = document.createElement("h2");
-      headingElement.textContent = heading;
-      card.appendChild(headingElement);
+      const heading = isOriginal
+        ? `問題 ${quizIndex + 1} / ${quiz.length}`
+        : `レベル${currentFlow.level}の問題`;
 
-      const questionText = document.createElement("p");
-      questionText.className = "question-text";
-      questionText.textContent = q.question || "問題文がありません。";
-      card.appendChild(questionText);
+      card.appendChild(createElement("h2", "", heading));
+      card.appendChild(
+        createElement("p", "question-text", getQuestionText(question))
+      );
 
-      const choices = document.createElement("div");
-      choices.className = "choice-list";
+      const choices = createElement("div", "choice-list");
 
-      q.choices.forEach((choice, index) => {
-
-        const button = document.createElement("button");
-        button.className = "quiz-btn choiceBtn";
-        button.textContent = `${index + 1}．${choice}`;
-
-        button.addEventListener("click", () => {
-          checkAnswer(index, q, mode);
-        });
-
+      question.choices.forEach((choice, index) => {
+        const button = makeButton(
+          `${index + 1}．${choice}`,
+          "quiz-btn choiceBtn",
+          () => checkAnswer(index, question, mode)
+        );
+        button.dataset.choiceIndex = String(index);
         choices.appendChild(button);
       });
 
       card.appendChild(choices);
 
-      const feedback = document.createElement("div");
+      const feedback = createElement("div", "quiz-feedback");
       feedback.id = "feedback";
-      feedback.className = "quiz-feedback";
       feedback.setAttribute("aria-live", "polite");
-
       card.appendChild(feedback);
 
-      const explanation = document.createElement("div");
+      const explanation = createElement("div", "quiz-explanation hidden");
       explanation.id = "explanation";
-      explanation.className = "quiz-explanation hidden";
-
       card.appendChild(explanation);
 
-      const actions = document.createElement("div");
+      const actions = createElement("div", "quiz-actions");
       actions.id = "actionButtons";
-
       card.appendChild(actions);
 
       quizArea.innerHTML = "";
       quizArea.appendChild(card);
+
+      // 問題が切り替わった際に、画面上部へ移動する。
+      try {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        // scrollIntoView非対応環境では何もしない。
+      }
     }
 
-    // =================================
-    // 正解・不正解の判定
-    // =================================
+    function renderQuestionError(mode) {
+      quizArea.innerHTML = "";
 
-    async function checkAnswer(selectedIndex, q, mode) {
+      const card = createElement("div", "quiz-card");
+      card.appendChild(createElement(
+        "h2",
+        "",
+        "問題データを読み込めません"
+      ));
+      card.appendChild(createElement(
+        "p",
+        "quiz-note",
+        "この問題の選択肢または正解番号に不備があります。回答結果には含めず、次へ進めます。"
+      ));
 
-      const buttons = [
-        ...document.querySelectorAll(".choiceBtn")
-      ];
+      card.appendChild(
+        makeButton(
+          "次へ進む",
+          "quiz-btn",
+          () => {
+            if (mode === "original") {
+              quizIndex++;
+              showQuiz();
+            } else {
+              advanceAfterLevel();
+            }
+          }
+        )
+      );
 
-      if (!buttons.length || buttons[0].disabled) {
+      quizArea.appendChild(card);
+    }
+
+    // ============================================================
+    // 16. 回答処理（二重回答防止）
+    // ============================================================
+
+    async function checkAnswer(selectedIndex, question, mode) {
+      if (answering) return;
+
+      const buttons = [...document.querySelectorAll(".choiceBtn")];
+      if (!buttons.length || buttons.some(button => button.disabled)) return;
+
+      if (!Number.isInteger(selectedIndex) ||
+          selectedIndex < 0 ||
+          selectedIndex >= question.choices.length) {
         return;
       }
 
-      buttons.forEach(button => {
-        button.disabled = true;
-      });
+      answering = true;
+      buttons.forEach(button => { button.disabled = true; });
 
-      const correct = selectedIndex === q.answer;
+      const isCorrect = selectedIndex === question.answer;
+      const originalIndex = mode === "original"
+        ? getOriginalIndex(question)
+        : currentFlow.originalIndex;
 
-      if (buttons[q.answer]) {
-        buttons[q.answer].classList.add("correct");
-      }
+      const correctButton = buttons[question.answer];
+      if (correctButton) correctButton.classList.add("correct");
 
-      if (!correct) {
+      if (!isCorrect && buttons[selectedIndex]) {
         buttons[selectedIndex].classList.add("wrong");
       }
 
       const feedback = document.getElementById("feedback");
-
-      feedback.textContent = correct
-        ? "⭕ 正解！"
-        : `❌ 不正解。正解は「${q.choices[q.answer]}」です。`;
-
-      feedback.style.color = correct
-        ? "var(--success)"
-        : "var(--danger)";
+      if (feedback) {
+        feedback.textContent = isCorrect
+          ? "⭕ 正解！"
+          : `❌ 不正解。正解は「${question.choices[question.answer]}」です。`;
+        feedback.style.color = isCorrect
+          ? "var(--success)"
+          : "var(--danger)";
+      }
 
       const explanation = document.getElementById("explanation");
-
-      explanation.textContent =
-        "解説：" + (q.explanation || "解説はありません。");
-
-      explanation.classList.remove("hidden");
+      if (explanation) {
+        explanation.textContent =
+          `解説：${question.explanation || "解説はありません。"}`;
+        explanation.classList.remove("hidden");
+      }
 
       const actions = document.getElementById("actionButtons");
+      if (!actions) return;
 
-      // =================================
-      // 通常問題の場合
-      // =================================
+      // 回答後の保存処理は失敗しても、クイズ進行を止めない。
+      await saveAnswerSafely(originalIndex, question, isCorrect, mode);
 
       if (mode === "original") {
-
-        const originalIndex = questions.indexOf(q);
-
-        results.push(correct);
-
-        if (correct) {
-          score++;
-        }
-
-        // Firebaseにユーザー別の間違い回数を保存
-        try {
-          await saveReviewRecord(q, !correct);
-        } catch (error) {
-          console.error("復習記録のFirebase保存に失敗しました:", error);
-        }
-
-        let wrong = readWrongIndexes();
-
-        if (correct) {
-
-          wrong = wrong.filter(
-            i => i !== originalIndex
-          );
-
-        } else if (
-          originalIndex >= 0 &&
-          !wrong.includes(originalIndex)
-        ) {
-
-          wrong.push(originalIndex);
-        }
-
-        saveWrongIndexes(wrong);
-
-        // 正解した場合
-        if (correct) {
-
-          const similarButton = document.createElement("button");
-          similarButton.className = "quiz-btn";
-          similarButton.textContent = "レベル3の類似問題へ進む";
-
-          similarButton.addEventListener("click", () => {
-
-            const level3 = questions[originalIndex]?.level3;
-
-            if (!level3) {
-              quizIndex++;
-              showQuiz();
-              return;
-            }
-
-            currentFlow = {
-              level: 3,
-              originalIndex: originalIndex
-            };
-
-            renderQuestion(level3, "level");
-          });
-
-          const note = document.createElement("p");
-          note.className = "quiz-note";
-          note.textContent =
-            "正解！さらに理解を深めるため、類似問題にも挑戦できます。";
-
-          actions.appendChild(note);
-          actions.appendChild(similarButton);
-
-        } else {
-
-          const nextButton = document.createElement("button");
-          nextButton.className = "quiz-btn";
-          nextButton.textContent = "次の問題へ進む";
-
-          nextButton.addEventListener("click", () => {
-            quizIndex++;
-            showQuiz();
-          });
-
-          actions.appendChild(nextButton);
-
-          const reviewButton = document.createElement("button");
-          reviewButton.className = "quiz-btn";
-          reviewButton.textContent = "レベル1から復習する";
-
-          reviewButton.addEventListener("click", () => {
-
-            const level1 = questions[originalIndex]?.level1;
-
-            if (!level1) {
-              alert("この問題には復習問題がありません。");
-              return;
-            }
-
-            currentFlow = {
-              level: 1,
-              originalIndex: originalIndex
-            };
-
-            renderQuestion(level1, "level");
-          });
-
-          actions.appendChild(reviewButton);
-        }
-
+        await handleOriginalAnswer(
+          question,
+          originalIndex,
+          isCorrect,
+          actions
+        );
       } else {
+        await handleLevelAnswer(isCorrect, actions);
+      }
+    }
 
-        // =================================
-        // レベル問題の場合
-        // =================================
+    async function saveAnswerSafely(originalIndex, answeredQuestion, isCorrect, mode) {
+      const originalQuestion = questions[originalIndex];
+      if (!originalQuestion) return;
 
-        if (currentFlow.level < 3) {
+      try {
+        await saveAnswerAnalytics(
+          originalQuestion,
+          answeredQuestion,
+          isCorrect,
+          mode,
+          currentFlow ? currentFlow.level : null
+        );
+      } catch (error) {
+        console.error("解答分析データの保存に失敗しました:", error);
+        showStatus(
+          "回答履歴のFirebase保存に失敗しました。通信状態を確認してください。",
+          "warning"
+        );
+      }
+    }
 
-          const nextLevel = currentFlow.level + 1;
+    // ============================================================
+    // 17. 通常問題の回答後処理
+    // ============================================================
 
-          const nextButton = document.createElement("button");
-          nextButton.className = "quiz-btn";
-          nextButton.textContent = `レベル${nextLevel}へ進む`;
+    async function handleOriginalAnswer(question, originalIndex, isCorrect, actions) {
+      results.push({
+        question: getQuestionText(question),
+        isCorrect: Boolean(isCorrect)
+      });
 
-          nextButton.addEventListener("click", () => {
+      if (isCorrect) score++;
 
-            currentFlow.level = nextLevel;
+      // 復習対象の追加・解除は元問題に対してのみ実施する。
+      updateLocalWrongStatus(question, !isCorrect);
 
-            const nextQuestion =
-              questions[currentFlow.originalIndex]?.[`level${nextLevel}`];
+      try {
+        await saveReviewRecord(question, !isCorrect);
+      } catch (error) {
+        console.error("復習記録のFirebase保存に失敗しました:", error);
+        showStatus(
+          "復習対象のFirebase保存に失敗しました。端末内には回答結果を反映しています。",
+          "warning"
+        );
+      }
 
-            if (!nextQuestion) {
+      // 復習リストから1問だけ開いた場合は、回答後に復習リストへ戻す。
+      if (singleReviewMode) {
+        const backButton = makeButton(
+          "問題一覧に戻る",
+          "quiz-btn",
+          () => {
+            safeRemoveLocalStorage("reviewSingleQuestion");
+            location.href = "review.html";
+          }
+        );
+        actions.appendChild(
+          createElement(
+            "p",
+            "quiz-note",
+            isCorrect
+              ? "正解したため、この問題は復習対象から外しました。"
+              : "不正解のため、この問題は復習対象として残しています。"
+          )
+        );
+        actions.appendChild(backButton);
+        return;
+      }
+
+      if (isCorrect) {
+        actions.appendChild(
+          createElement(
+            "p",
+            "quiz-note",
+            "正解です。理解をさらに深めるため、類似問題にも挑戦できます。"
+          )
+        );
+
+        const level3 = question.level3;
+        if (isValidQuestion(level3)) {
+          actions.appendChild(
+            makeButton(
+              "レベル3の類似問題へ進む",
+              "quiz-btn",
+              () => {
+                currentFlow = {
+                  level: 3,
+                  originalIndex
+                };
+                renderQuestion(level3, "level");
+              }
+            )
+          );
+        }
+
+        actions.appendChild(
+          makeButton(
+            "次の問題へ進む",
+            "quiz-btn secondary",
+            () => {
               quizIndex++;
               showQuiz();
-              return;
             }
+          )
+        );
+      } else {
+        actions.appendChild(
+          makeButton(
+            "次の問題へ進む",
+            "quiz-btn",
+            () => {
+              quizIndex++;
+              showQuiz();
+            }
+          )
+        );
 
-            renderQuestion(nextQuestion, "level");
-          });
-
-          actions.appendChild(nextButton);
-
-        } else {
-
-          const nextButton = document.createElement("button");
-          nextButton.className = "quiz-btn";
-          nextButton.textContent = "次の問題へ";
-
-          nextButton.addEventListener("click", () => {
-            quizIndex++;
-            showQuiz();
-          });
-
-          actions.appendChild(nextButton);
+        const level1 = question.level1;
+        if (isValidQuestion(level1)) {
+          actions.appendChild(
+            makeButton(
+              "レベル1から復習する",
+              "quiz-btn",
+              () => {
+                currentFlow = {
+                  level: 1,
+                  originalIndex
+                };
+                renderQuestion(level1, "level");
+              }
+            )
+          );
         }
       }
     }
 
-    // =================================
-    // 結果画面
-    // =================================
+    // ============================================================
+    // 18. レベル問題の回答後処理
+    // ============================================================
+
+    async function handleLevelAnswer(isCorrect, actions) {
+      levelAnswerCount++;
+      if (isCorrect) levelCorrectCount++;
+
+      const level = currentFlow ? currentFlow.level : 1;
+
+      if (!isCorrect) {
+        actions.appendChild(
+          createElement(
+            "p",
+            "quiz-note",
+            "このレベルの問題は不正解でした。解説を確認して次へ進みましょう。"
+          )
+        );
+      }
+
+      if (level < 3) {
+        const nextLevel = level + 1;
+        const originalQuestion = questions[currentFlow.originalIndex];
+        const nextQuestion = originalQuestion
+          ? originalQuestion[`level${nextLevel}`]
+          : null;
+
+        if (isValidQuestion(nextQuestion)) {
+          actions.appendChild(
+            makeButton(
+              `レベル${nextLevel}へ進む`,
+              "quiz-btn",
+              () => {
+                currentFlow.level = nextLevel;
+                renderQuestion(nextQuestion, "level");
+              }
+            )
+          );
+        } else {
+          actions.appendChild(
+            makeButton(
+              "次の通常問題へ進む",
+              "quiz-btn",
+              () => {
+                quizIndex++;
+                showQuiz();
+              }
+            )
+          );
+        }
+      } else {
+        actions.appendChild(
+          makeButton(
+            "次の通常問題へ進む",
+            "quiz-btn",
+            () => {
+              quizIndex++;
+              showQuiz();
+            }
+          )
+        );
+      }
+
+      // レベル問題はwrongQuestionsやquestionProgressを更新しない。
+      // answerHistoryにはsaveAnswerSafely経由で保存する。
+    }
+
+    function advanceAfterLevel() {
+      quizIndex++;
+      showQuiz();
+    }
+
+    // ============================================================
+    // 19. 結果画面
+    // ============================================================
 
     function showResult() {
+      if (resultSaved) return;
+      resultSaved = true;
 
-      const percent = quiz.length
-        ? Math.round(score / quiz.length * 100)
+      const total = results.length;
+      const correctCount = results.filter(result => result.isCorrect).length;
+      const percent = total > 0
+        ? Math.round((correctCount / total) * 100)
         : 0;
 
-      const card = document.createElement("div");
-      card.className = "quiz-card";
+      const card = createElement("div", "quiz-card");
+      card.appendChild(createElement("h2", "", "🎉 クイズ終了！"));
 
-      const heading = document.createElement("h2");
-      heading.textContent = "🎉 クイズ終了！";
-      card.appendChild(heading);
+      const scoreBox = createElement("div", "result-score");
+      scoreBox.appendChild(createElement("p", "", "今回のスコア"));
 
-      const scoreBox = document.createElement("div");
-      scoreBox.className = "result-score";
-
-      const scoreLabel = document.createElement("p");
-      scoreLabel.textContent = "今回のスコア";
-
-      const scoreNumber = document.createElement("span");
-      scoreNumber.className = "result-number";
-      scoreNumber.textContent = `${score} / ${quiz.length}`;
-
-      const percentLabel = document.createElement("p");
-      percentLabel.textContent = `正答率：${percent}%`;
-
-      scoreBox.appendChild(scoreLabel);
+      const scoreNumber = createElement(
+        "span",
+        "result-number",
+        `${correctCount} / ${total}`
+      );
       scoreBox.appendChild(scoreNumber);
-      scoreBox.appendChild(percentLabel);
-
+      scoreBox.appendChild(createElement("p", "", `正答率：${percent}%`));
       card.appendChild(scoreBox);
 
-      const details = document.createElement("div");
-      details.className = "result-details";
+      const summary = createElement("div", "menu-stat-grid");
 
-      const detailsHeading = document.createElement("h3");
-      detailsHeading.textContent = "解答結果";
-      details.appendChild(detailsHeading);
+      const correctStat = createElement("div", "menu-stat");
+      correctStat.appendChild(createElement("span", "menu-stat-label", "正解"));
+      correctStat.appendChild(createElement("span", "menu-stat-value", `${correctCount}問`));
 
-      results.forEach((value, i) => {
+      const wrongStat = createElement("div", "menu-stat");
+      wrongStat.appendChild(createElement("span", "menu-stat-label", "不正解"));
+      wrongStat.appendChild(createElement("span", "menu-stat-value", `${total - correctCount}問`));
 
-        const p = document.createElement("p");
+      summary.appendChild(correctStat);
+      summary.appendChild(wrongStat);
+      card.appendChild(summary);
 
-        p.textContent =
-          `問題${i + 1}：${value ? "⭕ 正解" : "❌ 不正解"}`;
+      if (levelAnswerCount > 0) {
+        const levelBox = createElement("div", "result-details");
+        levelBox.appendChild(createElement("h3", "", "レベル別問題の結果"));
+        levelBox.appendChild(createElement(
+          "p",
+          "",
+          `回答数：${levelAnswerCount}問`
+        ));
+        levelBox.appendChild(createElement(
+          "p",
+          "",
+          `正解数：${levelCorrectCount}問`
+        ));
+        levelBox.appendChild(createElement(
+          "p",
+          "",
+          `正答率：${Math.round((levelCorrectCount / levelAnswerCount) * 100)}%`
+        ));
+        levelBox.appendChild(createElement(
+          "p",
+          "quiz-note",
+          "レベル別問題の結果は、通常問題の正答率とは別に集計しています。"
+        ));
+        card.appendChild(levelBox);
+      }
 
-        details.appendChild(p);
+      const details = createElement("div", "result-details");
+      details.appendChild(createElement("h3", "", "解答結果"));
+
+      results.forEach((result, index) => {
+        const item = createElement("div", "result-detail-item");
+        item.appendChild(createElement(
+          "div",
+          "result-detail-question",
+          `問題${index + 1}：${result.question}`
+        ));
+        item.appendChild(createElement(
+          "p",
+          result.isCorrect ? "result-detail-correct" : "result-detail-wrong",
+          result.isCorrect ? "⭕ 正解" : "❌ 不正解"
+        ));
+        details.appendChild(item);
       });
 
       card.appendChild(details);
 
-      const retryButton = document.createElement("button");
-      retryButton.className = "quiz-btn";
-      retryButton.textContent = "もう一度挑戦";
+      card.appendChild(
+        makeButton(
+          "もう一度挑戦",
+          "quiz-btn",
+          () => {
+            if (reviewMode) {
+              const indexes = readWrongIndexes();
+              quiz = indexes.map(index => questions[index]).filter(Boolean);
 
-      retryButton.addEventListener("click", () => {
+              if (quiz.length === 0) {
+                alert("復習する問題がありません。");
+                showMenu();
+                return;
+              }
+            } else {
+              quiz = questions.slice();
+            }
 
-        if (reviewMode) {
-
-          const indexes = readWrongIndexes();
-
-          quiz = indexes.map(i => questions[i]);
-
-          if (!quiz.length) {
-            alert("復習する問題がありません。");
-            showMenu();
-            return;
+            singleReviewMode = false;
+            startQuiz();
           }
+        )
+      );
 
-        } else {
-          quiz = questions.slice();
-        }
+      card.appendChild(
+        makeButton(
+          "クイズメニューに戻る",
+          "quiz-btn secondary",
+          () => {
+            singleReviewMode = false;
+            safeRemoveLocalStorage("reviewSingleQuestion");
+            showMenu();
+          }
+        )
+      );
 
-        startQuiz();
-      });
-
-      card.appendChild(retryButton);
-
-      const menuButton = document.createElement("button");
-      menuButton.className = "quiz-btn secondary";
-      menuButton.textContent = "クイズメニューに戻る";
-      menuButton.addEventListener("click", showMenu);
-
-      card.appendChild(menuButton);
-
-      const subjectButton = document.createElement("button");
-      subjectButton.className = "quiz-btn secondary";
-      subjectButton.textContent = "科目選択へ戻る";
-      subjectButton.addEventListener("click", () => {
-        location.href = "quizMenu.html";
-      });
-
-      card.appendChild(subjectButton);
+      card.appendChild(
+        makeButton(
+          "科目選択へ戻る",
+          "quiz-btn secondary",
+          () => { location.href = "quizMenu.html"; }
+        )
+      );
 
       quizArea.innerHTML = "";
       quizArea.appendChild(card);
 
-      saveHistory(percent);
-    }
-
-    // =================================
-    // 学習履歴の保存
-    // =================================
-
-    function saveHistory(percent) {
+      const saved = saveHistory(percent);
+      if (!saved && currentUser) {
+        showStatus(
+          "端末内の学習履歴を保存できませんでした。ブラウザの保存容量を確認してください。",
+          "warning"
+        );
+      }
 
       try {
-
-        const user =
-          localStorage.getItem("currentUser");
-
-        if (!user) {
-          return;
-        }
-
-        const history = JSON.parse(
-          localStorage.getItem("quizHistory") || "{}"
-        );
-
-        if (!Array.isArray(history[user])) {
-          history[user] = [];
-        }
-
-        history[user].push({
-
-          subject: `${subject} ${chapter}`,
-
-          score: score,
-
-          total: quiz.length,
-
-          percentage: percent,
-
-          date: new Date().toLocaleString("ja-JP"),
-
-          detail: results.slice()
-
-        });
-
-        localStorage.setItem(
-          "quizHistory",
-          JSON.stringify(history)
-        );
-
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (error) {
-
-        console.error(
-          "クイズ履歴の保存に失敗しました。",
-          error
-        );
+        // 対応していないブラウザではスクロールしない。
       }
     }
 
-    // =================================
-    // ホームへ戻る
-    // =================================
+    // ============================================================
+    // 20. 画面遷移
+    // ============================================================
 
-    window.goHome = function () {
+    function goHome() {
       location.href = "home.html";
+    }
+
+    document.getElementById("homeButton").addEventListener("click", goHome);
+    window.goHome = goHome;
+
+    // ============================================================
+    // 21. 開発・保守用の状態確認
+    // ============================================================
+
+    window.getQuizDebugInfo = function () {
+      return {
+        subject,
+        chapter,
+        questionCount: questions.length,
+        quizCount: quiz.length,
+        quizIndex,
+        score,
+        resultCount: results.length,
+        reviewMode,
+        singleReviewMode,
+        firebaseAvailable,
+        currentUserExists: Boolean(currentUser)
+      };
     };
 
   });
   </script>
-
 </body>
 </html>
