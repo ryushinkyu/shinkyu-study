@@ -183,7 +183,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       line-height: 1.9;
-      white-space: pre-wrap;
+      white-space: pre-line;
       overflow-wrap: anywhere;
     }
 
@@ -1257,6 +1257,55 @@
     }
 
     // ============================================================
+    // 解説表示：PDFの解答番号を除き、本文を3行に整える
+    // ============================================================
+
+    function formatExplanation(explanationText) {
+      // 問題データに含まれている「PDF解答：数字。」を表示しない。
+      const cleaned = String(explanationText || "解説はありません。")
+        .replace(/^\s*PDF解答\s*[:：]\s*\d+\s*[。．.]?\s*/, "")
+        .trim();
+
+      if (!cleaned) return "解説はありません。";
+
+      // 内容を省略せず、文字数がなるべく均等になるよう3行に分ける。
+      const chars = Array.from(cleaned);
+      const lines = [];
+      let start = 0;
+
+      for (let line = 0; line < 3; line++) {
+        const remainingLines = 3 - line;
+        const remainingChars = chars.length - start;
+        if (line === 2) {
+          lines.push(chars.slice(start).join(""));
+          break;
+        }
+
+        const targetLength = Math.ceil(remainingChars / remainingLines);
+        let end = Math.min(start + targetLength, chars.length);
+
+        // 句読点が近くにあれば、できるだけ自然な位置で改行する。
+        if (end < chars.length) {
+          const minEnd = Math.max(start + 1, end - 6);
+          const maxEnd = Math.min(chars.length - (remainingLines - 1), end + 6);
+          for (let i = end; i <= maxEnd; i++) {
+            if (/[、。，．！？]/.test(chars[i - 1] || "")) {
+              end = i;
+              break;
+            }
+          }
+          if (end < minEnd) end = minEnd;
+        }
+
+        lines.push(chars.slice(start, end).join(""));
+        start = end;
+      }
+
+      while (lines.length < 3) lines.push("");
+      return lines.slice(0, 3).join("\n");
+    }
+
+    // ============================================================
     // 16. 回答処理（二重回答防止）
     // ============================================================
 
@@ -1300,7 +1349,7 @@
       const explanation = document.getElementById("explanation");
       if (explanation) {
         explanation.textContent =
-          `解説：${question.explanation || "解説はありません。"}`;
+          `解説：\n${formatExplanation(question.explanation)}`;
         explanation.classList.remove("hidden");
       }
 
