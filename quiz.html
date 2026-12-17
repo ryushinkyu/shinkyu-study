@@ -182,9 +182,36 @@
       background: var(--background);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      line-height: 1.9;
-      white-space: pre-line;
+      font-size: 15px;
+      line-height: 1.65;
       overflow-wrap: anywhere;
+    }
+
+    .quiz-explanation-title {
+      margin: 0 0 8px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* 解説本文は意味のまとまりを保った3行で表示する */
+    .quiz-explanation-lines {
+      display: grid;
+      grid-template-rows: repeat(3, auto);
+      gap: 3px;
+    }
+
+    .quiz-explanation-line {
+      min-width: 0;
+      min-height: 1.65em;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 480px) {
+      .quiz-explanation {
+        padding: 13px;
+        font-size: 14px;
+      }
     }
 
     .quiz-status {
@@ -392,8 +419,15 @@
     }
 
     const currentUser = safeGetLocalStorage("currentUser");
-    const subject = safeGetLocalStorage("selectedSubject");
-    let chapter = safeGetLocalStorage("selectedChapter") || "";
+
+    // URLパラメータがあれば優先し、なければlocalStorageから科目・章を取得する。
+    const pageParams = new URLSearchParams(window.location.search);
+    const subject = String(
+      pageParams.get("subject") || safeGetLocalStorage("selectedSubject") || ""
+    ).trim();
+    let chapter = String(
+      pageParams.get("chapter") || safeGetLocalStorage("selectedChapter") || ""
+    ).trim();
 
     const menu = document.getElementById("menu");
     const quizArea = document.getElementById("quiz");
@@ -583,18 +617,52 @@
     // ============================================================
     // 4. 科目・章データの確認
     // ============================================================
-    if (!subject || typeof allQuiz === "undefined" ||
-        !allQuiz || !Array.isArray(allQuiz[subject])) {
+    const quizData = window.allQuiz ||
+      (typeof allQuiz !== "undefined" ? allQuiz : null);
+
+    if (!subject) {
+      console.error("科目情報がありません。", {
+        selectedSubject: safeGetLocalStorage("selectedSubject"),
+        url: window.location.href
+      });
       showMessage(
-        "科目が選択されていないか、問題データを読み込めませんでした。",
+        "科目が選択されていません。",
         "科目選択へ戻る",
         () => { location.href = "quizMenu.html"; },
-        "selectedSubjectとquestions.jsの科目名を確認してください。"
+        "科目選択画面から入り直してください。"
       );
       return;
     }
 
-    const subjectQuestions = allQuiz[subject];
+    if (!quizData || typeof quizData !== "object") {
+      console.error("questions.jsを読み込めていません。", {
+        script: document.querySelector('script[src*="questions.js"]')?.src,
+        url: window.location.href
+      });
+      showMessage(
+        "問題データ（questions.js）を読み込めませんでした。",
+        "科目選択へ戻る",
+        () => { location.href = "quizMenu.html"; },
+        "GitHubに questions.js があり、quiz.html と同じフォルダにあるか確認してください。"
+      );
+      return;
+    }
+
+    if (!Array.isArray(quizData[subject])) {
+      console.error("科目名が問題データと一致しません。", {
+        selectedSubject: subject,
+        availableSubjects: Object.keys(quizData)
+      });
+      showMessage(
+        "選択した科目名と問題データの科目名が一致しません。",
+        "科目選択へ戻る",
+        () => { location.href = "quizMenu.html"; },
+        `選択中：「${subject}」／登録済み：「${Object.keys(quizData).join("、")}」`
+      );
+      return;
+    }
+
+    const subjectQuestions = quizData[subject];
 
     const chapters = [
       ...new Set(
@@ -673,8 +741,8 @@
       menu.appendChild(createElement("p", "loading-indicator", "問題データを準備しています…"));
 
       try {
-        const selectedQuestions = typeof getQuestions === "function"
-          ? getQuestions(subject, chapter)
+        const selectedQuestions = typeof window.getQuestions === "function"
+          ? window.getQuestions(subject, chapter)
           : subjectQuestions.filter(question =>
               question && question.chapter === chapter
             );
@@ -1257,52 +1325,149 @@
     }
 
     // ============================================================
-    // 解説表示：PDFの解答番号を除き、本文を3行に整える
+    // 解説表示：PDF解答番号を除き、意味のまとまりを保って3行に整える
     // ============================================================
 
-    function formatExplanation(explanationText) {
-      // 問題データに含まれている「PDF解答：数字。」を表示しない。
+    function formatExplanationLines(explanationText) {
       const cleaned = String(explanationText || "解説はありません。")
-        .replace(/^\s*PDF解答\s*[:：]\s*\d+\s*[。．.]?\s*/, "")
+        // 文頭・文中に残っているPDF解答番号を表示しない。
+        .replace(/PDF解答\s*[:：]?\s*\d+\s*[。．.]?/g, "")
+        .replace(/[\t ]+/g, " ")
+        .replace(/\s*\n+\s*/g, " ")
         .trim();
 
-      if (!cleaned) return "解説はありません。";
+      if (!cleaned) return ["解説はありません。", "", ""];
 
-      // 内容を省略せず、文字数がなるべく均等になるよう3行に分ける。
-      const chars = Array.from(cleaned);
-      const lines = [];
-      let start = 0;
+      const chars = cleaned.split("");
+      const length = cleaned.length;
+      if (length <= 3) return [cleaned, "", ""];
 
-      for (let line = 0; line < 3; line++) {
-        const remainingLines = 3 - line;
-        const remainingChars = chars.length - start;
-        if (line === 2) {
-          lines.push(chars.slice(start).join(""));
-          break;
+      // 句読点・接続表現・助詞の後を優先して改行候補にする。
+      // 文字列の途中を機械的に切らず、自然な文節の切れ目を探す。
+      const candidates = new Map();
+      const addCandidate = (position, quality) => {
+        if (position <= 0 || position >= length) return;
+        const previous = candidates.get(position);
+        if (previous === undefined || quality < previous) {
+          candidates.set(position, quality);
         }
+      };
 
-        const targetLength = Math.ceil(remainingChars / remainingLines);
-        let end = Math.min(start + targetLength, chars.length);
-
-        // 句読点が近くにあれば、できるだけ自然な位置で改行する。
-        if (end < chars.length) {
-          const minEnd = Math.max(start + 1, end - 6);
-          const maxEnd = Math.min(chars.length - (remainingLines - 1), end + 6);
-          for (let i = end; i <= maxEnd; i++) {
-            if (/[、。，．！？]/.test(chars[i - 1] || "")) {
-              end = i;
-              break;
-            }
-          }
-          if (end < minEnd) end = minEnd;
-        }
-
-        lines.push(chars.slice(start, end).join(""));
-        start = end;
+      const text = cleaned;
+      const strongBreaks = /[、。！？；：]/g;
+      let match;
+      while ((match = strongBreaks.exec(text)) !== null) {
+        addCandidate(match.index + match[0].length, 0);
       }
 
-      while (lines.length < 3) lines.push("");
-      return lines.slice(0, 3).join("\n");
+      const phraseBreaks = /(ため|ので|ですが|けれど|また|そして|一方|そのため|したがって)(?=)/g;
+      while ((match = phraseBreaks.exec(text)) !== null) {
+        addCandidate(match.index + match[0].length, 1);
+      }
+
+      const particleBreaks = /(によって|として|について|から|まで|より|には|では|へ|は|が|を|に|で)(?=[^、。！？])/g;
+      while ((match = particleBreaks.exec(text)) !== null) {
+        addCandidate(match.index + match[0].length, 2);
+      }
+
+      // 候補が少ない場合だけ、日本語の単語境界を補助候補として使う。
+      if (candidates.size < 2 && typeof Intl !== "undefined" && Intl.Segmenter) {
+        try {
+          const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
+          let position = 0;
+          for (const part of segmenter.segment(text)) {
+            position += part.segment.length;
+            addCandidate(position, 3);
+          }
+        } catch (error) {
+          // Segmenter非対応時は、上で取得した自然な候補だけを使う。
+        }
+      }
+
+      // 3行の長さが極端に偏らないようにしつつ、自然な切れ目を優先する。
+      const points = [...candidates.entries()].map(([position, quality]) => ({
+        position,
+        quality
+      }));
+      let best = null;
+      const target = length / 3;
+      const minLineLength = Math.max(2, Math.floor(length * 0.12));
+
+      for (const first of points) {
+        for (const second of points) {
+          if (second.position <= first.position) continue;
+
+          const a = first.position;
+          const b = second.position;
+          const sizes = [a, b - a, length - b];
+          if (sizes.some(size => size < minLineLength)) continue;
+
+          const balance = sizes.reduce((sum, size) => sum + Math.pow(size - target, 2), 0);
+          const qualityPenalty = (first.quality + second.quality) * target * 1.4;
+          const score = balance + qualityPenalty;
+
+          if (!best || score < best.score) {
+            best = { a, b, score };
+          }
+        }
+      }
+
+      // 自然な境界が見つからない短文は、文節境界を使って補う。
+      if (!best && typeof Intl !== "undefined" && Intl.Segmenter) {
+        try {
+          const boundaries = [];
+          const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
+          let position = 0;
+          for (const part of segmenter.segment(text)) {
+            position += part.segment.length;
+            if (position > 0 && position < length) boundaries.push(position);
+          }
+          for (const a of boundaries) {
+            for (const b of boundaries) {
+              if (b <= a) continue;
+              const sizes = [a, b - a, length - b];
+              if (sizes.some(size => size < minLineLength)) continue;
+              const score = sizes.reduce((sum, size) => sum + Math.pow(size - target, 2), 0);
+              if (!best || score < best.score) best = { a, b, score };
+            }
+          }
+        } catch (error) {
+          // 対応していない環境では次の安全な処理へ進む。
+        }
+      }
+
+      // どうしても文節候補がない場合も、句読点などを含む単語を分断しない。
+      if (!best) {
+        const firstTarget = Math.round(target);
+        const secondTarget = Math.round(target * 2);
+        const boundaries = [];
+        if (typeof Intl !== "undefined" && Intl.Segmenter) {
+          try {
+            const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
+            let position = 0;
+            for (const part of segmenter.segment(text)) {
+              position += part.segment.length;
+              boundaries.push(position);
+            }
+          } catch (error) {}
+        }
+        const chooseNearest = (targetPosition, after) => {
+          const options = boundaries.filter(value => after ? value > after : value > 0 && value < length);
+          if (!options.length) return targetPosition;
+          return options.reduce((nearest, value) =>
+            Math.abs(value - targetPosition) < Math.abs(nearest - targetPosition) ? value : nearest
+          , options[0]);
+        };
+        const a = chooseNearest(firstTarget, 0);
+        const b = chooseNearest(secondTarget, a);
+        best = { a: Math.max(1, Math.min(a, length - 2)), b: Math.max(a + 1, Math.min(b, length - 1)) };
+      }
+
+      return [
+        cleaned.slice(0, best.a).trim(),
+        cleaned.slice(best.a, best.b).trim(),
+        cleaned.slice(best.b).trim()
+      ];
     }
 
     // ============================================================
@@ -1348,8 +1513,16 @@
 
       const explanation = document.getElementById("explanation");
       if (explanation) {
-        explanation.textContent =
-          `解説：\n${formatExplanation(question.explanation)}`;
+        explanation.innerHTML = "";
+
+        const title = createElement("p", "quiz-explanation-title", "解説");
+        const lines = createElement("div", "quiz-explanation-lines");
+        formatExplanationLines(question.explanation).forEach(line => {
+          lines.appendChild(createElement("div", "quiz-explanation-line", line));
+        });
+
+        explanation.appendChild(title);
+        explanation.appendChild(lines);
         explanation.classList.remove("hidden");
       }
 
