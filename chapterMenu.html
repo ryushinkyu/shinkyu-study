@@ -135,8 +135,8 @@
         </div>
     </div>
 
-    <!-- 問題データ -->
-    <script src="questions.js" id="questionsScript"></script>
+    <!-- 問題データ読み込み -->
+    <script src="questions.js"></script>
 
     <script>
     (() => {
@@ -153,9 +153,9 @@
             document.getElementById("backButton");
 
 
-        // ----------------------------------
+        // =====================================
         // エラー表示
-        // ----------------------------------
+        // =====================================
 
         function showError(message) {
 
@@ -169,73 +169,81 @@
         }
 
 
-        // ----------------------------------
+        // =====================================
         // 科目選択画面へ戻る
-        // ----------------------------------
+        // =====================================
 
         backButton.addEventListener("click", () => {
 
-            window.location.assign(
-                new URL("quizMenu.html", window.location.href).href
-            );
+            window.location.href =
+                "https://ryushinkyu.github.io/shinkyu-study/quizMenu.html";
 
         });
 
 
-        // ----------------------------------
-        // クイズ画面へ移動
-        // ----------------------------------
+        // =====================================
+        // クイズ開始
+        // =====================================
 
         function startQuiz(chapter, button) {
 
-            if (!chapter) {
-                alert("章の情報を取得できませんでした。");
-                return;
-            }
+            // クリック確認
+            alert(
+                "章ボタンのクリックを検知しました！\n" +
+                "選択した章：" + chapter
+            );
 
             try {
 
-                // 選択した章を保存
-                localStorage.setItem(
-                    "selectedChapter",
-                    chapter
-                );
-
-                // 選択した科目も保存
                 const subject =
                     localStorage.getItem("selectedSubject");
 
                 if (!subject) {
-                    alert("科目が選択されていません。");
+
+                    alert("科目情報がありません。科目を選び直してください。");
+
+                    button.disabled = false;
+
                     return;
                 }
 
+                // 選択科目を保存
                 localStorage.setItem(
                     "selectedSubject",
                     subject
                 );
 
-                // 二重クリック防止
+                // 選択章を保存
+                localStorage.setItem(
+                    "selectedChapter",
+                    chapter
+                );
+
+                // 保存内容の確認
+                console.log("選択科目:", subject);
+                console.log("選択章:", chapter);
+
+                console.log(
+                    "移動先:",
+                    "https://ryushinkyu.github.io/shinkyu-study/quiz.html"
+                );
+
                 button.disabled = true;
                 button.textContent = "クイズ画面へ移動中...";
 
-                // 現在のページと同じ階層にあるquiz.htmlへ移動
-                const quizUrl = new URL(
-                    "quiz.html",
-                    window.location.href
-                );
-
-                window.location.assign(quizUrl.href);
+                // クイズ画面へ移動
+                window.location.href =
+                    "https://ryushinkyu.github.io/shinkyu-study/quiz.html";
 
             } catch (error) {
 
-                console.error("クイズ画面への移動に失敗しました:", error);
+                console.error(error);
 
                 button.disabled = false;
 
                 alert(
-                    "画面の移動に失敗しました。\n" +
-                    "ページを再読み込みして、もう一度お試しください。"
+                    "エラーが発生しました。\n" +
+                    error.message
                 );
 
             }
@@ -243,9 +251,9 @@
         }
 
 
-        // ----------------------------------
-        // 章一覧を表示
-        // ----------------------------------
+        // =====================================
+        // 章一覧の表示
+        // =====================================
 
         function showChapters() {
 
@@ -267,31 +275,31 @@
             subjectName.textContent = subject;
 
 
-            // questions.jsの読み込み確認
+            // 問題データ確認
             if (typeof allQuiz === "undefined") {
 
                 showError(
-                    "問題データを読み込めませんでした。"
+                    "問題データを読み込めませんでした。questions.jsを確認してください。"
                 );
 
                 return;
             }
 
 
-            // 選択した科目の問題を取得
+            // 選択科目の問題取得
             const questions = allQuiz[subject];
 
             if (!Array.isArray(questions) || questions.length === 0) {
 
                 showError(
-                    "この科目の問題はまだ準備されていません。"
+                    "この科目の問題はまだ登録されていません。"
                 );
 
                 return;
             }
 
 
-            // 登録されている章を取得
+            // 章一覧取得
             const chapters = [
                 ...new Set(
                     questions
@@ -304,18 +312,17 @@
             if (chapters.length === 0) {
 
                 showError(
-                    "この科目の章は準備中です。"
+                    "章のデータが見つかりませんでした。"
                 );
 
                 return;
             }
 
 
-            // 章一覧を初期化
             chapterList.innerHTML = "";
 
 
-            // 章ごとにボタンを作成
+            // 章ボタン作成
             chapters.forEach(chapter => {
 
                 const button =
@@ -324,10 +331,10 @@
                 button.type = "button";
                 button.className = "chapter-button";
 
-                const chapterText =
+                const text =
                     document.createElement("span");
 
-                chapterText.textContent = "📖 " + chapter;
+                text.textContent = "📖 " + chapter;
 
                 const arrow =
                     document.createElement("span");
@@ -335,11 +342,11 @@
                 arrow.className = "chapter-arrow";
                 arrow.textContent = "›";
 
-                button.appendChild(chapterText);
+                button.appendChild(text);
                 button.appendChild(arrow);
 
 
-                // クリック処理
+                // クリックイベント
                 button.addEventListener("click", () => {
 
                     startQuiz(chapter, button);
@@ -354,9 +361,9 @@
         }
 
 
-        // ----------------------------------
+        // =====================================
         // 初期処理
-        // ----------------------------------
+        // =====================================
 
         showChapters();
 
