@@ -497,3 +497,8 @@ function getQuestions(subject, chapter) {
 function getChapterQuestionCount(subject, chapter) {
   return getQuestions(subject, chapter).length;
 }
+
+// 他の画面からも確実に参照できるよう、windowにも公開する。
+window.allQuiz = allQuiz;
+window.getQuestions = getQuestions;
+window.getChapterQuestionCount = getChapterQuestionCount;
