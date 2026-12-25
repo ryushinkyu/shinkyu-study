@@ -4,10 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>鍼灸Study - 章選択</title>
 
-    <link rel="stylesheet" href="unified.css">
+    <link rel="stylesheet" href="./unified.css">
 
     <style>
         .page-title {
@@ -18,7 +17,6 @@
         .description {
             text-align: center;
             color: var(--text-sub);
-            font-size: 14px;
             margin-bottom: 24px;
         }
 
@@ -28,14 +26,13 @@
             text-align: center;
             font-size: 17px;
             font-weight: 700;
-            padding: 14px;
+            padding: 18px;
             border-radius: 10px;
             margin-bottom: 20px;
         }
 
         .section-label {
             color: var(--main-color);
-            font-size: 13px;
             font-weight: 700;
             margin-bottom: 12px;
         }
@@ -48,30 +45,21 @@
 
         .chapter-button {
             width: 100%;
-            margin: 0;
             padding: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #ffffff;
+            background: white;
             color: var(--text-main);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            text-align: left;
             font-size: 16px;
             font-weight: 600;
-            box-shadow: 0 2px 6px rgba(30, 70, 75, 0.05);
             cursor: pointer;
         }
 
         .chapter-button:hover {
             background: var(--main-light);
-            color: var(--main-dark);
-        }
-
-        .chapter-button:disabled {
-            opacity: 0.6;
-            cursor: wait;
         }
 
         .chapter-arrow {
@@ -85,290 +73,163 @@
             background: var(--background);
             padding: 18px;
             border-radius: 10px;
-            font-size: 14px;
         }
 
         .back-button {
-            width: 100%;
-            background: #64777c;
             margin-top: 24px;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
+            background: #64777c;
             color: white;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        .back-button:hover {
-            background: #4d6065;
         }
     </style>
 </head>
 
 <body>
+<div class="container">
+    <div class="card">
 
-    <div class="container">
-        <div class="card">
+        <h1 class="page-title">📚 章を選択</h1>
 
-            <h1 class="page-title">📚 章を選択</h1>
+        <p class="description">
+            学習したい章を選択してください
+        </p>
 
-            <p class="description">
-                学習したい章を選択してください
-            </p>
-
-            <div class="subject-name" id="subjectName">
-                読み込み中...
-            </div>
-
-            <p class="section-label">章一覧</p>
-
-            <div id="chapterList" class="chapter-list"></div>
-
-            <button
-                type="button"
-                class="back-button"
-                id="backButton">
-                ← 科目選択に戻る
-            </button>
-
+        <div class="subject-name" id="subjectName">
+            読み込み中...
         </div>
+
+        <p class="section-label">章一覧</p>
+
+        <div id="chapterList" class="chapter-list"></div>
+
+        <button type="button"
+                class="back-button"
+                onclick="goBack()">
+            ← 科目選択に戻る
+        </button>
+
     </div>
+</div>
 
-    <!-- 問題データ読み込み -->
-    <script src="questions.js"></script>
+<!-- 問題データを読み込む -->
+<script src="./questions.js"></script>
 
-    <script>
-    (() => {
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
-        "use strict";
+    const subject = localStorage.getItem("selectedSubject");
 
-        const subjectName =
-            document.getElementById("subjectName");
+    const subjectName = document.getElementById("subjectName");
+    const chapterList = document.getElementById("chapterList");
 
-        const chapterList =
-            document.getElementById("chapterList");
+    // 問題データの読み込み確認
+    const quizData = window.allQuiz;
 
-        const backButton =
-            document.getElementById("backButton");
+    if (!quizData) {
+        subjectName.textContent = "問題データを読み込めません";
 
+        chapterList.innerHTML = `
+            <p class="notice">
+                questions.jsを読み込めませんでした。<br>
+                chapterMenu.htmlとquestions.jsが
+                同じフォルダにあるか確認してください。
+            </p>
+        `;
 
-        // =====================================
-        // エラー表示
-        // =====================================
+        console.error("window.allQuiz が見つかりません");
+        return;
+    }
 
-        function showError(message) {
+    // 科目選択確認
+    if (!subject) {
+        subjectName.textContent = "科目が選択されていません";
 
-            chapterList.innerHTML = "";
+        chapterList.innerHTML = `
+            <p class="notice">
+                科目選択画面から科目を選んでください。
+            </p>
+        `;
+        return;
+    }
 
-            const notice = document.createElement("p");
-            notice.className = "notice";
-            notice.textContent = message;
+    subjectName.textContent = subject;
 
-            chapterList.appendChild(notice);
-        }
+    // 選択した科目の問題を取得
+    const questions = quizData[subject];
 
+    if (!questions || questions.length === 0) {
+        chapterList.innerHTML = `
+            <p class="notice">
+                この科目の問題が見つかりません。<br>
+                科目名と問題データを確認してください。
+            </p>
+        `;
 
-        // =====================================
-        // 科目選択画面へ戻る
-        // =====================================
+        console.error("科目が見つかりません:", subject);
+        console.log("登録されている科目:", Object.keys(quizData));
+        return;
+    }
 
-        backButton.addEventListener("click", () => {
+    // 登録されている章を取得
+    const chapters = [
+        ...new Set(
+            questions
+                .map(q => q.chapter)
+                .filter(Boolean)
+        )
+    ];
 
-            window.location.href =
-                "https://ryushinkyu.github.io/shinkyu-study/quizMenu.html";
+    if (chapters.length === 0) {
+        chapterList.innerHTML = `
+            <p class="notice">章データがありません。</p>
+        `;
+        return;
+    }
+
+    // 章ボタンを作成
+    chapters.forEach(function (chapter) {
+
+        const count = questions.filter(
+            q => q.chapter === chapter
+        ).length;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "chapter-button";
+
+        const name = document.createElement("span");
+        name.textContent = "📖 " + chapter + "（" + count + "問）";
+
+        const arrow = document.createElement("span");
+        arrow.className = "chapter-arrow";
+        arrow.textContent = "›";
+
+        button.appendChild(name);
+        button.appendChild(arrow);
+
+        button.addEventListener("click", function () {
+
+            localStorage.setItem("selectedChapter", chapter);
+
+            location.href = "./quiz.html";
 
         });
 
+        chapterList.appendChild(button);
 
-        // =====================================
-        // クイズ開始
-        // =====================================
+    });
 
-        function startQuiz(chapter, button) {
+    console.log("問題データ読み込み成功");
+    console.log("科目:", subject);
+    console.log("問題数:", questions.length);
+    console.log("章数:", chapters.length);
 
-            // クリック確認
-            alert(
-                "章ボタンのクリックを検知しました！\n" +
-                "選択した章：" + chapter
-            );
+});
 
-            try {
-
-                const subject =
-                    localStorage.getItem("selectedSubject");
-
-                if (!subject) {
-
-                    alert("科目情報がありません。科目を選び直してください。");
-
-                    button.disabled = false;
-
-                    return;
-                }
-
-                // 選択科目を保存
-                localStorage.setItem(
-                    "selectedSubject",
-                    subject
-                );
-
-                // 選択章を保存
-                localStorage.setItem(
-                    "selectedChapter",
-                    chapter
-                );
-
-                // 保存内容の確認
-                console.log("選択科目:", subject);
-                console.log("選択章:", chapter);
-
-                console.log(
-                    "移動先:",
-                    "https://ryushinkyu.github.io/shinkyu-study/quiz.html"
-                );
-
-                button.disabled = true;
-                button.textContent = "クイズ画面へ移動中...";
-
-                // クイズ画面へ移動
-                window.location.href =
-                    "https://ryushinkyu.github.io/shinkyu-study/quiz.html";
-
-            } catch (error) {
-
-                console.error(error);
-
-                button.disabled = false;
-
-                alert(
-                    "エラーが発生しました。\n" +
-                    error.message
-                );
-
-            }
-
-        }
-
-
-        // =====================================
-        // 章一覧の表示
-        // =====================================
-
-        function showChapters() {
-
-            const subject =
-                localStorage.getItem("selectedSubject");
-
-            if (!subject) {
-
-                subjectName.textContent =
-                    "科目が選択されていません";
-
-                showError(
-                    "科目選択画面に戻り、科目を選択してください。"
-                );
-
-                return;
-            }
-
-            subjectName.textContent = subject;
-
-
-            // 問題データ確認
-            if (typeof allQuiz === "undefined") {
-
-                showError(
-                    "問題データを読み込めませんでした。questions.jsを確認してください。"
-                );
-
-                return;
-            }
-
-
-            // 選択科目の問題取得
-            const questions = allQuiz[subject];
-
-            if (!Array.isArray(questions) || questions.length === 0) {
-
-                showError(
-                    "この科目の問題はまだ登録されていません。"
-                );
-
-                return;
-            }
-
-
-            // 章一覧取得
-            const chapters = [
-                ...new Set(
-                    questions
-                        .map(question => question.chapter)
-                        .filter(chapter => chapter)
-                )
-            ];
-
-
-            if (chapters.length === 0) {
-
-                showError(
-                    "章のデータが見つかりませんでした。"
-                );
-
-                return;
-            }
-
-
-            chapterList.innerHTML = "";
-
-
-            // 章ボタン作成
-            chapters.forEach(chapter => {
-
-                const button =
-                    document.createElement("button");
-
-                button.type = "button";
-                button.className = "chapter-button";
-
-                const text =
-                    document.createElement("span");
-
-                text.textContent = "📖 " + chapter;
-
-                const arrow =
-                    document.createElement("span");
-
-                arrow.className = "chapter-arrow";
-                arrow.textContent = "›";
-
-                button.appendChild(text);
-                button.appendChild(arrow);
-
-
-                // クリックイベント
-                button.addEventListener("click", () => {
-
-                    startQuiz(chapter, button);
-
-                });
-
-
-                chapterList.appendChild(button);
-
-            });
-
-        }
-
-
-        // =====================================
-        // 初期処理
-        // =====================================
-
-        showChapters();
-
-    })();
-    </script>
+function goBack() {
+    location.href = "./quizMenu.html";
+}
+</script>
 
 </body>
 </html>
